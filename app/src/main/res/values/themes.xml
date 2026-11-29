@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ghost_bg">#FF07090F</color>
+    <color name="ic_launcher_background">#FF07090F</color>
+    <style name="Theme.GhostMusic" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ghost_bg</item>
+        <item name="android:statusBarColor">@color/ghost_bg</item>
+        <item name="android:navigationBarColor">@color/ghost_bg</item>
+    </style>
+</resources>

@@ -1,0 +1,30 @@
+GHOST-MUSIC — LİSANSLAR VE ATIFLAR
+
+PİYANO SESLERİ
+  Salamander Grand Piano V3
+  Kayıt: Alexander Holm (Yamaha C5)
+  Lisans: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+          https://creativecommons.org/licenses/by/3.0/
+  Kaynak: https://github.com/sfzinstruments/SalamanderGrandPiano
+          (commit 3382bf9496bba2486f5ab0de55a264d1dfc38404)
+          Özgün kaynak: https://archive.org/details/SalamanderGrandPianoV3
+  Ghost-Music'te yapılan değişiklikler: 16 hız katmanından 6'sı (v1, v2, v4, v8, v13, v16) ve
+  C2–C7 aralığı seçildi; 24-bit'ten 16-bit'e dönüştürüldü (TPDF dither); baştaki sessizlik
+  kırpıldı; sona 50 ms sönüm eklendi; her kayıt baş (1 sn) ve kuyruk olarak ikiye bölündü;
+  çalma sırasında kayıtlar arası seviye farkları yumuşatıldı.
+
+EL TAKİBİ
+  MediaPipe Tasks Vision (com.google.mediapipe:tasks-vision) — Apache License 2.0
+  MediaPipe Hand Landmarker modeli (hand_landmarker.task) — Apache License 2.0
+  https://github.com/google-ai-edge/mediapipe
+
+SES
+  Oboe (com.google.oboe:oboe) — Apache License 2.0 — https://github.com/google/oboe
+  dr_flac v0.13.4 (David Reid) — Public Domain (Unlicense) veya MIT No Attribution
+  https://github.com/mackron/dr_libs
+
+ANDROID
+  AndroidX (Jetpack Compose, CameraX, DataStore, Core, Activity, Lifecycle) — Apache License 2.0
+  Kotlin, kotlinx.coroutines — Apache License 2.0
+
+Tam lisans metinleri bu ekranın alt bölümlerindedir.

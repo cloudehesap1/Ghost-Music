@@ -1,0 +1,198 @@
+# ghost-music piano manifest v1
+samplerate 48000
+source https://github.com/sfzinstruments/SalamanderGrandPiano 3382bf9496bba2486f5ab0de55a264d1dfc38404
+layer 0 1 1 26
+layer 1 2 27 36
+layer 2 4 37 50
+layer 3 8 51 80
+layer 4 13 81 112
+layer 5 16 113 127
+sample 0 36 35 37 0 0 C2_v1_h.flac C2_v1_t.flac 48000 848239 -36.57 63
+sample 1 36 35 37 1 0 C2_v2_h.flac C2_v2_t.flac 48000 874186 -28.35 224
+sample 2 36 35 37 2 0 C2_v4_h.flac C2_v4_t.flac 48000 898349 -24.72 120
+sample 3 36 35 37 3 0 C2_v8_h.flac C2_v8_t.flac 48000 1023321 -21.72 185
+sample 4 36 35 37 4 0 C2_v13_h.flac C2_v13_t.flac 48000 1018599 -17.72 192
+sample 5 36 35 37 5 0 C2_v16_h.flac C2_v16_t.flac 48000 1023414 -14.55 81
+sample 6 39 38 40 0 0 Ds2_v1_h.flac Ds2_v1_t.flac 48000 859909 -28.54 27
+sample 7 39 38 40 1 0 Ds2_v2_h.flac Ds2_v2_t.flac 48000 938260 -26.26 48
+sample 8 39 38 40 2 0 Ds2_v4_h.flac Ds2_v4_t.flac 48000 1019386 -22.38 23
+sample 9 39 38 40 3 0 Ds2_v8_h.flac Ds2_v8_t.flac 48000 1013238 -20.17 100
+sample 10 39 38 40 4 0 Ds2_v13_h.flac Ds2_v13_t.flac 48000 1006975 -17.45 119
+sample 11 39 38 40 5 0 Ds2_v16_h.flac Ds2_v16_t.flac 48000 1018495 -14.33 104
+sample 12 42 41 43 0 0 Fs2_v1_h.flac Fs2_v1_t.flac 48000 784814 -31.64 0
+sample 13 42 41 43 1 0 Fs2_v2_h.flac Fs2_v2_t.flac 48000 829321 -27.09 114
+sample 14 42 41 43 2 0 Fs2_v4_h.flac Fs2_v4_t.flac 48000 888506 -23.63 147
+sample 15 42 41 43 3 0 Fs2_v8_h.flac Fs2_v8_t.flac 48000 933659 -19.97 65
+sample 16 42 41 43 4 0 Fs2_v13_h.flac Fs2_v13_t.flac 48000 938439 -16.86 264
+sample 17 42 41 43 5 0 Fs2_v16_h.flac Fs2_v16_t.flac 48000 942824 -13.64 215
+sample 18 45 44 46 0 0 A2_v1_h.flac A2_v1_t.flac 48000 724375 -32.84 34
+sample 19 45 44 46 1 0 A2_v2_h.flac A2_v2_t.flac 48000 725668 -27.69 46
+sample 20 45 44 46 2 0 A2_v4_h.flac A2_v4_t.flac 48000 729569 -24.49 78
+sample 21 45 44 46 3 0 A2_v8_h.flac A2_v8_t.flac 48000 716975 -22.00 57
+sample 22 45 44 46 4 0 A2_v13_h.flac A2_v13_t.flac 48000 730170 -17.18 170
+sample 23 45 44 46 5 0 A2_v16_h.flac A2_v16_t.flac 48000 733565 -13.90 127
+sample 24 48 47 49 0 0 C3_v1_h.flac C3_v1_t.flac 48000 713855 -31.69 89
+sample 25 48 47 49 1 0 C3_v2_h.flac C3_v2_t.flac 48000 712657 -27.24 154
+sample 26 48 47 49 2 0 C3_v4_h.flac C3_v4_t.flac 48000 713312 -23.60 220
+sample 27 48 47 49 3 0 C3_v8_h.flac C3_v8_t.flac 48000 719812 -20.24 265
+sample 28 48 47 49 4 0 C3_v13_h.flac C3_v13_t.flac 48000 728266 -17.31 300
+sample 29 48 47 49 5 0 C3_v16_h.flac C3_v16_t.flac 48000 732999 -13.68 314
+sample 30 51 50 52 0 0 Ds3_v1_h.flac Ds3_v1_t.flac 48000 581645 -29.89 102
+sample 31 51 50 52 1 0 Ds3_v2_h.flac Ds3_v2_t.flac 48000 661021 -26.79 127
+sample 32 51 50 52 2 0 Ds3_v4_h.flac Ds3_v4_t.flac 48000 716394 -22.08 204
+sample 33 51 50 52 3 0 Ds3_v8_h.flac Ds3_v8_t.flac 48000 723688 -20.14 224
+sample 34 51 50 52 4 0 Ds3_v13_h.flac Ds3_v13_t.flac 48000 713051 -16.80 128
+sample 35 51 50 52 5 0 Ds3_v16_h.flac Ds3_v16_t.flac 48000 724881 -13.53 346
+sample 36 54 53 55 0 0 Fs3_v1_h.flac Fs3_v1_t.flac 48000 695978 -37.65 19
+sample 37 54 53 55 1 0 Fs3_v2_h.flac Fs3_v2_t.flac 48000 616005 -33.76 52
+sample 38 54 53 55 2 0 Fs3_v4_h.flac Fs3_v4_t.flac 48000 723553 -29.99 217
+sample 39 54 53 55 3 0 Fs3_v8_h.flac Fs3_v8_t.flac 48000 726134 -25.64 153
+sample 40 54 53 55 4 0 Fs3_v13_h.flac Fs3_v13_t.flac 48000 719831 -22.35 179
+sample 41 54 53 55 5 0 Fs3_v16_h.flac Fs3_v16_t.flac 48000 692034 -17.34 58
+sample 42 57 56 58 0 0 A3_v1_h.flac A3_v1_t.flac 48000 576843 -43.10 0
+sample 43 57 56 58 1 0 A3_v2_h.flac A3_v2_t.flac 48000 633133 -38.67 30
+sample 44 57 56 58 2 0 A3_v4_h.flac A3_v4_t.flac 48000 699978 -32.27 39
+sample 45 57 56 58 3 0 A3_v8_h.flac A3_v8_t.flac 48000 701430 -28.09 180
+sample 46 57 56 58 4 0 A3_v13_h.flac A3_v13_t.flac 48000 689016 -22.23 270
+sample 47 57 56 58 5 0 A3_v16_h.flac A3_v16_t.flac 48000 714601 -18.91 221
+sample 48 60 59 61 0 0 C4_v1_h.flac C4_v1_t.flac 48000 530249 -31.88 159
+sample 49 60 59 61 1 0 C4_v2_h.flac C4_v2_t.flac 48000 604267 -27.80 132
+sample 50 60 59 61 2 0 C4_v4_h.flac C4_v4_t.flac 48000 706849 -24.06 220
+sample 51 60 59 61 3 0 C4_v8_h.flac C4_v8_t.flac 48000 728756 -20.50 220
+sample 52 60 59 61 4 0 C4_v13_h.flac C4_v13_t.flac 48000 699948 -15.55 399
+sample 53 60 59 61 5 0 C4_v16_h.flac C4_v16_t.flac 48000 696558 -14.12 326
+sample 54 63 62 64 0 0 Ds4_v1_h.flac Ds4_v1_t.flac 48000 592915 -35.22 89
+sample 55 63 62 64 1 0 Ds4_v2_h.flac Ds4_v2_t.flac 48000 598766 -30.26 101
+sample 56 63 62 64 2 0 Ds4_v4_h.flac Ds4_v4_t.flac 48000 678679 -26.68 172
+sample 57 63 62 64 3 0 Ds4_v8_h.flac Ds4_v8_t.flac 48000 711357 -22.45 194
+sample 58 63 62 64 4 0 Ds4_v13_h.flac Ds4_v13_t.flac 48000 706978 -19.36 255
+sample 59 63 62 64 5 0 Ds4_v16_h.flac Ds4_v16_t.flac 48000 663642 -15.34 294
+sample 60 66 65 67 0 0 Fs4_v1_h.flac Fs4_v1_t.flac 48000 547394 -35.27 62
+sample 61 66 65 67 1 0 Fs4_v2_h.flac Fs4_v2_t.flac 48000 592056 -32.11 6
+sample 62 66 65 67 2 0 Fs4_v4_h.flac Fs4_v4_t.flac 48000 582551 -26.13 55
+sample 63 66 65 67 3 0 Fs4_v8_h.flac Fs4_v8_t.flac 48000 656986 -22.29 233
+sample 64 66 65 67 4 0 Fs4_v13_h.flac Fs4_v13_t.flac 48000 637677 -17.60 182
+sample 65 66 65 67 5 0 Fs4_v16_h.flac Fs4_v16_t.flac 48000 647903 -12.76 52
+sample 66 69 68 70 0 0 A4_v1_h.flac A4_v1_t.flac 48000 585754 -37.19 73
+sample 67 69 68 70 1 0 A4_v2_h.flac A4_v2_t.flac 48000 580409 -33.05 46
+sample 68 69 68 70 2 0 A4_v4_h.flac A4_v4_t.flac 48000 606091 -29.13 104
+sample 69 69 68 70 3 0 A4_v8_h.flac A4_v8_t.flac 48000 591272 -24.28 230
+sample 70 69 68 70 4 0 A4_v13_h.flac A4_v13_t.flac 48000 617742 -20.49 148
+sample 71 69 68 70 5 0 A4_v16_h.flac A4_v16_t.flac 48000 668648 -16.60 115
+sample 72 72 71 73 0 0 C5_v1_h.flac C5_v1_t.flac 48000 595371 -42.52 104
+sample 73 72 71 73 1 0 C5_v2_h.flac C5_v2_t.flac 48000 644769 -37.72 136
+sample 74 72 71 73 2 0 C5_v4_h.flac C5_v4_t.flac 48000 687771 -32.70 268
+sample 75 72 71 73 3 0 C5_v8_h.flac C5_v8_t.flac 48000 699301 -29.51 216
+sample 76 72 71 73 4 0 C5_v13_h.flac C5_v13_t.flac 48000 673065 -23.90 121
+sample 77 72 71 73 5 0 C5_v16_h.flac C5_v16_t.flac 48000 658892 -20.01 175
+sample 78 75 74 76 0 0 Ds5_v1_h.flac Ds5_v1_t.flac 48000 550965 -33.74 64
+sample 79 75 74 76 1 0 Ds5_v2_h.flac Ds5_v2_t.flac 48000 563038 -33.22 162
+sample 80 75 74 76 2 0 Ds5_v4_h.flac Ds5_v4_t.flac 48000 574547 -29.74 286
+sample 81 75 74 76 3 0 Ds5_v8_h.flac Ds5_v8_t.flac 48000 573100 -27.14 379
+sample 82 75 74 76 4 0 Ds5_v13_h.flac Ds5_v13_t.flac 48000 567323 -21.25 144
+sample 83 75 74 76 5 0 Ds5_v16_h.flac Ds5_v16_t.flac 48000 589428 -16.01 93
+sample 84 78 77 79 0 0 Fs5_v1_h.flac Fs5_v1_t.flac 48000 488338 -36.88 61
+sample 85 78 77 79 1 0 Fs5_v2_h.flac Fs5_v2_t.flac 48000 495615 -32.02 235
+sample 86 78 77 79 2 0 Fs5_v4_h.flac Fs5_v4_t.flac 48000 510385 -27.26 257
+sample 87 78 77 79 3 0 Fs5_v8_h.flac Fs5_v8_t.flac 48000 523656 -23.74 390
+sample 88 78 77 79 4 0 Fs5_v13_h.flac Fs5_v13_t.flac 48000 505265 -18.69 268
+sample 89 78 77 79 5 0 Fs5_v16_h.flac Fs5_v16_t.flac 48000 527918 -14.36 330
+sample 90 81 80 82 0 0 A5_v1_h.flac A5_v1_t.flac 48000 286330 -44.24 0
+sample 91 81 80 82 1 0 A5_v2_h.flac A5_v2_t.flac 48000 280348 -39.67 117
+sample 92 81 80 82 2 0 A5_v4_h.flac A5_v4_t.flac 48000 281504 -32.47 63
+sample 93 81 80 82 3 0 A5_v8_h.flac A5_v8_t.flac 48000 457764 -27.02 131
+sample 94 81 80 82 4 0 A5_v13_h.flac A5_v13_t.flac 48000 441298 -22.12 287
+sample 95 81 80 82 5 0 A5_v16_h.flac A5_v16_t.flac 48000 458831 -18.28 786
+sample 96 84 83 85 0 0 C6_v1_h.flac C6_v1_t.flac 48000 202484 -40.47 78
+sample 97 84 83 85 1 0 C6_v2_h.flac C6_v2_t.flac 48000 186758 -36.68 221
+sample 98 84 83 85 2 0 C6_v4_h.flac C6_v4_t.flac 48000 213366 -34.50 149
+sample 99 84 83 85 3 0 C6_v8_h.flac C6_v8_t.flac 48000 250827 -29.70 252
+sample 100 84 83 85 4 0 C6_v13_h.flac C6_v13_t.flac 48000 242562 -22.56 135
+sample 101 84 83 85 5 0 C6_v16_h.flac C6_v16_t.flac 48000 249254 -18.27 158
+sample 102 87 86 88 0 0 Ds6_v1_h.flac Ds6_v1_t.flac 48000 283655 -45.00 0
+sample 103 87 86 88 1 0 Ds6_v2_h.flac Ds6_v2_t.flac 48000 273126 -41.75 44
+sample 104 87 86 88 2 0 Ds6_v4_h.flac Ds6_v4_t.flac 48000 267330 -33.60 73
+sample 105 87 86 88 3 0 Ds6_v8_h.flac Ds6_v8_t.flac 48000 273384 -26.41 190
+sample 106 87 86 88 4 0 Ds6_v13_h.flac Ds6_v13_t.flac 48000 277357 -22.12 133
+sample 107 87 86 88 5 0 Ds6_v16_h.flac Ds6_v16_t.flac 48000 261589 -18.45 266
+sample 108 90 89 91 0 0 Fs6_v1_h.flac Fs6_v1_t.flac 48000 158342 -47.96 17
+sample 109 90 89 91 1 0 Fs6_v2_h.flac Fs6_v2_t.flac 48000 160420 -39.39 7
+sample 110 90 89 91 2 0 Fs6_v4_h.flac Fs6_v4_t.flac 48000 217693 -35.29 68
+sample 111 90 89 91 3 0 Fs6_v8_h.flac Fs6_v8_t.flac 48000 232753 -29.86 231
+sample 112 90 89 91 4 0 Fs6_v13_h.flac Fs6_v13_t.flac 48000 225031 -24.32 207
+sample 113 90 89 91 5 0 Fs6_v16_h.flac Fs6_v16_t.flac 48000 239069 -19.48 330
+sample 114 93 92 94 0 0 A6_v1_h.flac A6_v1_t.flac 48000 214022 -45.37 56
+sample 115 93 92 94 1 0 A6_v2_h.flac A6_v2_t.flac 48000 232403 -41.91 119
+sample 116 93 92 94 2 0 A6_v4_h.flac A6_v4_t.flac 48000 256320 -37.81 154
+sample 117 93 92 94 3 0 A6_v8_h.flac A6_v8_t.flac 48000 278629 -33.27 253
+sample 118 93 92 94 4 0 A6_v13_h.flac A6_v13_t.flac 48000 268258 -25.72 363
+sample 119 93 92 94 5 0 A6_v16_h.flac A6_v16_t.flac 48000 279743 -20.26 427
+sample 120 96 95 97 0 0 C7_v1_h.flac C7_v1_t.flac 48000 150691 -48.46 1
+sample 121 96 95 97 1 0 C7_v2_h.flac C7_v2_t.flac 48000 150748 -47.24 21
+sample 122 96 95 97 2 0 C7_v4_h.flac C7_v4_t.flac 48000 146691 -38.60 118
+sample 123 96 95 97 3 0 C7_v8_h.flac C7_v8_t.flac 48000 147874 -31.54 119
+sample 124 96 95 97 4 0 C7_v13_h.flac C7_v13_t.flac 48000 169716 -23.73 407
+sample 125 96 95 97 5 0 C7_v16_h.flac C7_v16_t.flac 48000 161259 -19.86 280
+release 35 rel_35.flac 21900
+release 36 rel_36.flac 21901
+release 37 rel_37.flac 21900
+release 38 rel_38.flac 21901
+release 39 rel_39.flac 21900
+release 40 rel_40.flac 21900
+release 41 rel_41.flac 21901
+release 42 rel_42.flac 21900
+release 43 rel_43.flac 21901
+release 44 rel_44.flac 21900
+release 45 rel_45.flac 21900
+release 46 rel_46.flac 21901
+release 47 rel_47.flac 21900
+release 48 rel_48.flac 21901
+release 49 rel_49.flac 21900
+release 50 rel_50.flac 21900
+release 51 rel_51.flac 21901
+release 52 rel_52.flac 21900
+release 53 rel_53.flac 21900
+release 54 rel_54.flac 21901
+release 55 rel_55.flac 21900
+release 56 rel_56.flac 21901
+release 57 rel_57.flac 21900
+release 58 rel_58.flac 21900
+release 59 rel_59.flac 21901
+release 60 rel_60.flac 21900
+release 61 rel_61.flac 21901
+release 62 rel_62.flac 21900
+release 63 rel_63.flac 21900
+release 64 rel_64.flac 21901
+release 65 rel_65.flac 21900
+release 66 rel_66.flac 21901
+release 67 rel_67.flac 21900
+release 68 rel_68.flac 21900
+release 69 rel_69.flac 21901
+release 70 rel_70.flac 21900
+release 71 rel_71.flac 21900
+release 72 rel_72.flac 21901
+release 73 rel_73.flac 21900
+release 74 rel_74.flac 21901
+release 75 rel_75.flac 21900
+release 76 rel_76.flac 21900
+release 77 rel_77.flac 21901
+release 78 rel_78.flac 21900
+release 79 rel_79.flac 21901
+release 80 rel_80.flac 21900
+release 81 rel_81.flac 21900
+release 82 rel_82.flac 21901
+release 83 rel_83.flac 21900
+release 84 rel_84.flac 21901
+release 85 rel_85.flac 21900
+release 86 rel_86.flac 21900
+release 87 rel_87.flac 21901
+release 88 rel_88.flac 21900
+release 89 rel_89.flac 21900
+release 90 rel_90.flac 21901
+release 91 rel_91.flac 21900
+release 92 rel_92.flac 21901
+release 93 rel_93.flac 21900
+release 94 rel_94.flac 21900
+release 95 rel_95.flac 21901
+release 96 rel_96.flac 19228
+release 97 rel_97.flac 21901
