@@ -54,11 +54,25 @@ class SettingsRepository(private val context: Context) {
         )
     }
 
-    suspend fun setInstrument(v: Instrument) = context.dataStore.edit { it[Keys.instrument] = v.name }
-    suspend fun setVolume(v: Float) = context.dataStore.edit { it[Keys.volume] = v.coerceIn(0f, 1f) }
-    suspend fun setSensitivity(v: Float) = context.dataStore.edit { it[Keys.sensitivity] = v.coerceIn(0f, 1f) }
-    suspend fun setHandMode(v: HandMode) = context.dataStore.edit { it[Keys.handMode] = v.name }
-    suspend fun setShowCamera(v: Boolean) = context.dataStore.edit { it[Keys.showCamera] = v }
-    suspend fun setEffects(v: Boolean) = context.dataStore.edit { it[Keys.effects] = v }
-    suspend fun setCalibration(v: String) = context.dataStore.edit { it[Keys.calibration] = v }
+    suspend fun setInstrument(v: Instrument) {
+        context.dataStore.edit { it[Keys.instrument] = v.name }
+    }
+    suspend fun setVolume(v: Float) {
+        context.dataStore.edit { it[Keys.volume] = v.coerceIn(0f, 1f) }
+    }
+    suspend fun setSensitivity(v: Float) {
+        context.dataStore.edit { it[Keys.sensitivity] = v.coerceIn(0f, 1f) }
+    }
+    suspend fun setHandMode(v: HandMode) {
+        context.dataStore.edit { it[Keys.handMode] = v.name }
+    }
+    suspend fun setShowCamera(v: Boolean) {
+        context.dataStore.edit { it[Keys.showCamera] = v }
+    }
+    suspend fun setEffects(v: Boolean) {
+        context.dataStore.edit { it[Keys.effects] = v }
+    }
+    suspend fun setCalibration(v: String) {
+        context.dataStore.edit { it[Keys.calibration] = v }
+    }
 }
