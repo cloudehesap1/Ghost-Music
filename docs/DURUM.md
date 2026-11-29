@@ -41,11 +41,11 @@ Ayrıntı: [NATIVE_TEST_REPORT.md](NATIVE_TEST_REPORT.md)
 | T20 perde (±1 yarım ton kaydırılmış notalar) | en büyük hata 0,33 cent (hedef ±3) |
 | T22 farklı kayıtlardan komşu notalar | en büyük fark 1,71 dB (hedef ≤ 2) |
 | T23 tekrar vuruş matrisi (6 perde × 3 hız × 4 sönüm × 3 aralık) | tık ölçüsü en kötü +0,6 dB (tık belirtisi yok) — dinleme testi bekliyor |
-| Gerçek zamanlı yük (60 sn, masaüstü) | tampon açlığı 0; render p99 57 µs / 4000 µs bütçe — **telefon sonucu değildir** |
+| Gerçek zamanlı yük (60 sn, CI sunucusu) | tampon açlığı 0; render p99 57 µs / 4000 µs bütçe — **telefon sonucu değildir** |
 
 İlk turda T19 ve T22 **kalmıştı** (komşu kayıtlar arasında 11 dB'ye varan fark: Salamander kayıtlarının kendi
 seviye tutarsızlığı). Düzeltme: her katmanda kayıt seviyeleri klavye boyunca yumuşatıldı (7 kayıtlık yerel
-regresyon) ve kazanç nota başına hesaplandı. Düzeltme miktarı ortanca ~1 dB.
+regresyon) ve kazanç nota başına hesaplandı. Düzeltme miktarı: ortanca 1,54 dB, en büyük 8,14 dB.
 
 ### 8 saniye kesim testi
 126 kaydın 62'si 8. saniyede hâlâ −40 dB'den yüksek (bas notalarda −24 dB'ye kadar) → kesim duyulurdu.
