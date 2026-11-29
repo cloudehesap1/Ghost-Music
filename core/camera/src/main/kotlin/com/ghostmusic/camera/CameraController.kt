@@ -2,10 +2,12 @@ package com.ghostmusic.camera
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CaptureRequest
 import android.util.Log
 import android.util.Range
 import android.util.Size
+import androidx.camera.camera2.interop.Camera2CameraInfo
 import androidx.camera.camera2.interop.Camera2Interop
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -52,9 +54,13 @@ class CameraController(
                     .setResolutionSelector(selector)
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
-                // Sabit 30 fps iste: karanlıkta 15 fps'e düşüp gecikmenin artmasını önler.
-                Camera2Interop.Extender(builder)
-                    .setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, Range(30, 30))
+                // Kameranın desteklediği aralıklardan üst sınırı 30 olan en yüksek alt sınırlıyı seç (tercihen 30–30):
+                // karanlıkta 15 fps'e düşüp gecikmenin artmasını önler. Desteklenmeyen aralık zorlanmaz.
+                val fps = chooseFpsRange(p)
+                if (fps != null) {
+                    Camera2Interop.Extender(builder).setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, fps)
+                }
+                selectedFps = fps?.toString() ?: "varsayılan"
                 val a = builder.build()
                 a.setAnalyzer(executor) { image ->
                     try {
@@ -73,6 +79,22 @@ class CameraController(
                 onError("Ön kamera açılamadı: ${t.message}")
             }
         }, ContextCompat.getMainExecutor(context))
+    }
+
+    /** Seçilen kamera kare hızı aralığı (ölçüm ekranı için). */
+    @Volatile var selectedFps: String = "-"
+        private set
+
+    @SuppressLint("UnsafeOptInUsageError")
+    private fun chooseFpsRange(p: ProcessCameraProvider): Range<Int>? = try {
+        val info = CameraSelector.DEFAULT_FRONT_CAMERA.filter(p.availableCameraInfos).firstOrNull()
+        val ranges = info?.let {
+            Camera2CameraInfo.from(it).getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
+        }
+        ranges?.filter { it.upper == 30 }?.maxByOrNull { it.lower }
+    } catch (t: Throwable) {
+        Log.w(TAG, "fps aralıkları okunamadı", t)
+        null
     }
 
     fun stop() {

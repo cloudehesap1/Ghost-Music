@@ -3,7 +3,7 @@
 Bu testler bilgisayarda, gerçek Salamander asset'leriyle çalışır. Ses doğruluğunu ve algoritmayı doğrular;
 **telefon performansını ölçmez.** Cihaz testleri (T1–T18) ayrı yapılmalıdır.
 
-Yükleme: 126 örnek, RAM'deki head + release: 28.3 MB, masaüstünde yükleme süresi 0.23 sn
+Yükleme: 126 örnek, RAM'deki head + release: 28.3 MB, masaüstünde yükleme süresi 0.30 sn
 Kayıt seviye düzeltmesi (klavye boyunca yumuşatma): ortanca 1.54 dB, en büyük 8.14 dB
 
 | Test | Sonuç | Ayrıntı |
@@ -16,7 +16,7 @@ Kayıt seviye düzeltmesi (klavye boyunca yumuşatma): ortanca 1.54 dB, en büy�
 | T22 Farklı kayıtlardan komşu notalar ≤ 2 dB | GEÇTİ | 120 çift; en büyük fark -1.71 dB C#6→D6 hız 13, ortanca 0.45 dB, 2 dB'yi aşan 0 |
 | T19 Hız → ses yüksekliği tekdüzeliği | GEÇTİ | en büyük düşüş 0.00 dB (C-1 hız 0) |
 | T19 Komşu hız adımı ≤ 1 dB | GEÇTİ | en büyük adım 0.55 dB (B6 hız 37), p99 adım 0.49 dB, 61 nota × 127 hız |
-| Gerçek zamanlı yük testi (masaüstü) | GEÇTİ | 60 sn, 1076 nota; tampon açlığı 0, en yüksek ses 32, en uzun render 3837 µs / 4000 µs — masaüstü işlemci; telefon sonucu DEĞİLDİR |
+| Gerçek zamanlı yük testi (masaüstü) | GEÇTİ | 60 sn, 1076 nota; tampon açlığı 0, en yüksek ses 32, render süresi p50 51 µs / p99 116 µs / p99.9 428 µs / en uzun 19758 µs (blok bütçesi 4000 µs) — masaüstü işlemci; telefon sonucu DEĞİLDİR |
 
 ### T23 Tekrar vuruş matrisi
 Tık ölçüsü: eski sesin (A−B) yüksek frekans enerjisinin olay sonrası/öncesi oranı (dB). 0 dB civarı = tık yok;

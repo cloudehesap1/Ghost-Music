@@ -86,7 +86,7 @@ private fun MeasureContent(app: GhostApplication, onBack: () -> Unit) {
             val st = app.audio.stats()
             live = buildString {
                 appendLine("Cihaz: ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}")
-                appendLine("Kamera ${"%.1f".format(session.cameraFps)} fps · takip ${"%.1f".format(session.trackFps)} fps (${session.delegateName}) · çıkarım+bekleme ${"%.1f".format(session.inferenceMs)} ms · atlanan kare ${session.droppedFrames}")
+                appendLine("Kamera ${"%.1f".format(session.cameraFps)} fps (aralık ${session.cameraFpsRange}) · takip ${"%.1f".format(session.trackFps)} fps (${session.delegateName}) · çıkarım+bekleme ${"%.1f".format(session.inferenceMs)} ms · atlanan kare ${session.droppedFrames}")
                 if (session.unreliableClock) appendLine("UYARI: kamera zaman damgası güvenilmez; gecikme olduğundan az ölçülebilir")
                 appendLine("Ses: ${st.sampleRate} Hz · burst ${st.burstFrames} · tampon ${st.bufferFrames} kare · Oboe çıkış gecikmesi ${"%.1f".format(st.outputLatencyMs)} ms")
                 appendLine("Ses sayısı ${st.activeVoices} (en çok ${st.peakVoices}, sınır ${st.effectiveMaxVoices}) · basılı ${st.heldVoices} · ses iş parçacığı yükü %${(st.loadEma * 100).toInt()} (en çok %${(st.loadMax * 100).toInt()})")

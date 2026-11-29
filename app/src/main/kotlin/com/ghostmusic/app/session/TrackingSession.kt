@@ -63,6 +63,7 @@ class TrackingSession(context: Context) {
     )
 
     val delegateName: String get() = tracker.delegateName
+    val cameraFpsRange: String get() = camera.selectedFps
     val inferenceMs: Float get() = tracker.lastInferenceMs
     val droppedFrames: Long get() = tracker.droppedFrames.get()
 
