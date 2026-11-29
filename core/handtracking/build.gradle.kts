@@ -27,7 +27,7 @@ dependencies {
 // MediaPipe Hand Landmarker modeli (Apache 2.0). Depoya konmaz; derlemede indirilir ve SHA-256 ile doğrulanır.
 // Kaynak: https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker
 val handModelUrl = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
-// İlk CI derlemesinde ölçülen değerle sabitlendi; boşsa yalnızca yazdırılır.
+// SHA-256 gradle.properties içindeki ghost.handModelSha256 ile sabitlenir (ilk CI derlemesinde ölçüldü, 7 819 105 bayt).
 val handModelSha256 = (project.findProperty("ghost.handModelSha256") as String?) ?: ""
 val handModelFile = file("src/main/assets/hand_landmarker.task")
 

@@ -365,6 +365,7 @@ class CalibrationSession(
         fingerRec[gid]?.let { rec ->
             expected = strikePeaks[gid]?.size ?: 0
             val ctl = FingerController(ThresholdSolver.solve(target, sensitivity))
+            prime(ctl, target.restMean, rec)
             for (i in 0 until rec.n) if (ctl.update(rec.flex[i * 5 + finger], rec.times[i]) == FingerController.NOTE_ON) hits++
         }
         // 2) diğer parmakların adımlarında bu parmak yanlışlıkla çalıyor mu
@@ -372,10 +373,22 @@ class CalibrationSession(
             if (g == finger) continue
             val rec = fingerRec[PianoLayout.fingerId(side, g)] ?: continue
             val ctl = FingerController(ThresholdSolver.solve(target, sensitivity))
+            prime(ctl, target.restMean, rec)
             for (i in 0 until rec.n) if (ctl.update(rec.flex[i * 5 + finger], rec.times[i]) == FingerController.NOTE_ON) falseNotes++
         }
         val rate = if (expected == 0) 0f else min(hits, expected).toFloat() / expected
         return rate to falseNotes
+    }
+
+    /**
+     * Gerçek kullanımda algılayıcı sürekli çalışır ve parmak adım başlamadan önce dinlenme konumundadır.
+     * Tekrar oynatmada da algılayıcı, adımın ilk karesinden önce dinlenme açısıyla hazırlanır
+     * (aksi hâlde adımın ilk vuruşu ısınma karelerine denk gelip haksız yere "kaçırıldı" sayılır).
+     */
+    private fun prime(ctl: FingerController, restAngle: Float, rec: StepRecording) {
+        if (rec.n == 0) return
+        val t0 = rec.times[0]
+        for (i in 8 downTo 1) ctl.update(restAngle, t0 - i * 33_333_333L)
     }
 
     private fun mean(r: StepRecording, k: Int): Float {
