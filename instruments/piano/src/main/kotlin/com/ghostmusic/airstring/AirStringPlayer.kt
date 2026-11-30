@@ -57,6 +57,8 @@ class AirStringPlayer(private val sink: StringSink) {
         const val BAND = 0.012f         // telin iki yanındaki ölü bölge (titremeden çalmayı önler)
         const val REFRACTORY_NS = 60_000_000L
         const val AMPLITUDE = 110
+        /** Parmak ucu tek karede bundan fazla sıçrarsa takip kopması sayılır; çekiş üretmez. */
+        const val MAX_JUMP = 0.35f
         private val TIPS = intArrayOf(4, 8, 12, 16, 20)
 
         fun midiForLength(len: Float): Int =
@@ -73,6 +75,8 @@ class AirStringPlayer(private val sink: StringSink) {
     /** (el yuvası*5 + uç) -> tel kimliği -> taraf (-1/+1) */
     private val sides = HashMap<Int, HashMap<Int, Int>>()
     @Volatile private var clearRequested = false
+    /** (el yuvası*5 + uç) -> önceki uç konumu (en/boy düzeltilmiş) */
+    private val prevTip = HashMap<Int, FloatArray>()
 
     val visual = AtomicReference<AirStringVisual?>(null)
 
@@ -90,6 +94,7 @@ class AirStringPlayer(private val sink: StringSink) {
             for (s in strings) sink.damp(s.id)
             strings.clear()
             sides.clear()
+            prevTip.clear()
             pending = null
             creating = false
         }
@@ -140,7 +145,10 @@ class AirStringPlayer(private val sink: StringSink) {
         for (sl in 0..1) {
             val h = slots[sl]
             if (h == null) {
-                for (k in TIPS.indices) sides.remove(sl * 5 + k)
+                for (k in TIPS.indices) {
+                    sides.remove(sl * 5 + k)
+                    prevTip.remove(sl * 5 + k)
+                }
                 continue
             }
             for (k in TIPS.indices) {
@@ -151,13 +159,18 @@ class AirStringPlayer(private val sink: StringSink) {
                 }
                 val px = h.image[TIPS[k] * 2]
                 val py = h.image[TIPS[k] * 2 + 1]
-                val m = sides.getOrPut(sl * 5 + k) { HashMap() }
+                val key = sl * 5 + k
+                val pt = prevTip.getOrPut(key) { floatArrayOf(px * aspect, py) }
+                val jumped = hypot(px * aspect - pt[0], py - pt[1]) > MAX_JUMP
+                pt[0] = px * aspect
+                pt[1] = py
+                val m = sides.getOrPut(key) { HashMap() }
                 for (s in strings) {
                     val side = sideOf(s, px, py, aspect)
                     if (side == 0) continue  // ölü bölgede: tarafı değiştirme
                     val prev = m[s.id]
                     m[s.id] = side
-                    if (prev != null && prev != side && t - (lastPluck[s.id] ?: Long.MIN_VALUE / 2) >= REFRACTORY_NS) {
+                    if (!jumped && prev != null && prev != side && t - (lastPluck[s.id] ?: Long.MIN_VALUE / 2) >= REFRACTORY_NS) {
                         lastPluck[s.id] = t
                         val pan = (((s.x1 + s.x2) / 2f) * 2f - 1f).coerceIn(-1f, 1f) * 0.7f
                         sink.pluck(s.id, s.hz, AMPLITUDE, pan, t, frame.frameId)

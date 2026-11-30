@@ -141,6 +141,17 @@ class AirStringPlayerTest {
     }
 
     @Test
+    fun trackingJumpDoesNotPluck() {
+        val sink = Sink()
+        val p = AirStringPlayer(sink)
+        makeString(p, 0.3f, 0.7f)
+        // uç tek karede telin bir yanından çok uzak öbür yanına "ışınlanır" (takip kopması)
+        step(p, hand(HandSide.RIGHT, 0.8f, 0.8f, false, mapOf(12 to (0.45f to 0.05f))))
+        step(p, hand(HandSide.RIGHT, 0.8f, 0.8f, false, mapOf(12 to (0.45f to 0.70f))))
+        assertEquals(0, sink.plucks.size)
+    }
+
+    @Test
     fun handOrderSwapDoesNotCauseFalsePlucks() {
         val sink = Sink()
         val p = AirStringPlayer(sink)
