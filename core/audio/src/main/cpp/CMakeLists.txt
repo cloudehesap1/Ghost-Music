@@ -9,6 +9,7 @@ add_library(ghostaudio SHARED
     engine/SampleBank.cpp
     engine/Streamer.cpp
     engine/SamplerEngine.cpp
+    engine/StringSynth.cpp
     engine/dr_flac_impl.cpp
     android/OboeOutput.cpp
     android/jni_bridge.cpp)

@@ -16,6 +16,8 @@ internal object NativeBridge {
     @JvmStatic external fun nativeNoteOn(handle: Long, finger: Int, midi: Int, vel: Int, captureNs: Long, frameId: Long): Boolean
     @JvmStatic external fun nativeNoteOff(handle: Long, finger: Int, captureNs: Long, frameId: Long): Boolean
     @JvmStatic external fun nativeAllOff(handle: Long)
+    @JvmStatic external fun nativePluck(handle: Long, stringId: Int, hz: Float, amp: Int, pan: Int): Boolean
+    @JvmStatic external fun nativeDamp(handle: Long, stringId: Int)
     @JvmStatic external fun nativeSetParam(handle: Long, id: Int, value: Float)
     @JvmStatic external fun nativeStats(handle: Long, out: LongArray)
     @JvmStatic external fun nativeOnsets(handle: Long, sinceSeq: Int, out: LongArray): Int

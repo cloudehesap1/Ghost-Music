@@ -99,6 +99,30 @@ JNIEXPORT jboolean JNICALL Java_com_ghostmusic_audio_NativeBridge_nativeNoteOff(
     return n->engine->post(e) ? JNI_TRUE : JNI_FALSE;
 }
 
+JNIEXPORT jboolean JNICALL Java_com_ghostmusic_audio_NativeBridge_nativePluck(JNIEnv*, jclass, jlong h, jint stringId,
+                                                                             jfloat hz, jint amp, jint pan) {
+    Native* n = N(h);
+    if (!n->engine) return JNI_FALSE;
+    Event e;
+    e.type = EventType::Pluck;
+    e.finger = static_cast<uint8_t>(stringId);
+    e.paramValue = hz;
+    e.vel = static_cast<uint8_t>(amp);
+    e.paramId = pan;
+    std::lock_guard<std::mutex> g(n->postLock);
+    return n->engine->post(e) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT void JNICALL Java_com_ghostmusic_audio_NativeBridge_nativeDamp(JNIEnv*, jclass, jlong h, jint stringId) {
+    Native* n = N(h);
+    if (!n->engine) return;
+    Event e;
+    e.type = EventType::Damp;
+    e.finger = static_cast<uint8_t>(stringId);
+    std::lock_guard<std::mutex> g(n->postLock);
+    n->engine->post(e);
+}
+
 JNIEXPORT void JNICALL Java_com_ghostmusic_audio_NativeBridge_nativeAllOff(JNIEnv*, jclass, jlong h) {
     Native* n = N(h);
     if (!n->engine) return;

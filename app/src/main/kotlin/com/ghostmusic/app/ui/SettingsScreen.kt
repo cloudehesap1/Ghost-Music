@@ -71,6 +71,10 @@ fun SettingsScreen(
             fontSize = 13.sp, color = Color.Gray,
         )
         Slider(value = s.sensitivity, onValueChange = { v -> scope.launch { repo.setSensitivity(v) } })
+        if (s.instrument == Instrument.AIR_GUITAR) {
+            Text("Hava gitarı: iki elle tel ger, parmak ucuyla çal. Ses, telli çalgı sentezidir (kayıt değil). " +
+                "El modu ve kalibrasyon yalnızca Parmak notaları için geçerlidir.", fontSize = 13.sp, color = Color.Gray)
+        }
         Section("El modu")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(

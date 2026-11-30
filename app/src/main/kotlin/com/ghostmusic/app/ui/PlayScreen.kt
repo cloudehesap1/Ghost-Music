@@ -31,12 +31,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmusic.app.BuildConfig
 import com.ghostmusic.app.GhostApplication
+import com.ghostmusic.airstring.AirStringPlayer
 import com.ghostmusic.app.session.AudioNoteSink
+import com.ghostmusic.app.session.AudioStringSink
 import com.ghostmusic.app.session.TrackingSession
 import com.ghostmusic.app.stage.StageView
 import com.ghostmusic.piano.PianoPlayer
 import com.ghostmusic.settings.AppSettings
 import com.ghostmusic.settings.HandMode
+import com.ghostmusic.settings.Instrument
 import kotlinx.coroutines.delay
 
 @Composable
@@ -53,10 +56,13 @@ private fun PlayContent(app: GhostApplication, onBack: () -> Unit, onCalibrate: 
     val session = remember { TrackingSession(ctx) }
     val sink = remember { AudioNoteSink(app.audio) }
     val player = remember { PianoPlayer(sink, s.playerConfig()) }
+    val air = remember { AirStringPlayer(AudioStringSink(app.audio)) }
+    val guitar = remember { java.util.concurrent.atomic.AtomicBoolean(s.instrument == Instrument.AIR_GUITAR) }
     val err by session.error.collectAsStateWithLifecycle()
 
     DisposableEffect(owner) {
-        session.consumer = { f -> player.process(f) }
+        // Enstrüman değişince kamera/takip yeniden başlatılmaz; yalnızca kareyi işleyen taraf değişir.
+        session.consumer = { f -> if (guitar.get()) air.process(f) else player.process(f) }
         session.start(owner)
         app.audio.start()
         val obs = LifecycleEventObserver { _, e ->
@@ -80,6 +86,8 @@ private fun PlayContent(app: GhostApplication, onBack: () -> Unit, onCalibrate: 
     LaunchedEffect(s) {
         player.setConfig(s.playerConfig())
         app.audio.setVolume(s.volume)
+        val g = s.instrument == Instrument.AIR_GUITAR
+        if (guitar.getAndSet(g) != g && g) player.stopAll(System.nanoTime())
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -89,16 +97,17 @@ private fun PlayContent(app: GhostApplication, onBack: () -> Unit, onCalibrate: 
                 StageView(c).also { v ->
                     v.session = session
                     v.player = player
+                    v.airPlayer = air
                     session.onUpdate = { v.postInvalidateOnAnimation() }
                 }
             },
             update = { v ->
                 v.showCamera = s.showCamera
                 v.effects = s.effects
-                v.mode = StageView.Mode.PLAY
+                v.mode = if (s.instrument == Instrument.AIR_GUITAR) StageView.Mode.AIR_GUITAR else StageView.Mode.PLAY
             },
         )
-        TopBar(app, session, s, err, onBack, onCalibrate)
+        TopBar(app, session, s, err, onBack, onCalibrate, air)
     }
 }
 
@@ -110,11 +119,14 @@ private fun TopBar(
     err: String?,
     onBack: () -> Unit,
     onCalibrate: () -> Unit,
+    air: AirStringPlayer,
 ) {
     var info by remember { mutableStateOf("") }
+    var strings by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) {
         while (true) {
             val hands = session.lastFrame.get()?.hands?.size ?: 0
+            strings = air.stringCount()
             val st = app.audio.stats()
             info = buildString {
                 append("El: $hands · Kamera ${session.cameraFps.toInt()} fps · Takip ${session.trackFps.toInt()} fps (${session.delegateName})")
@@ -129,10 +141,19 @@ private fun TopBar(
     Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = onBack) { Text("‹ Geri") }
-            Chip(if (s.handMode == HandMode.TWO_HANDS) "Çift el · 10 parmak · 10 nota" else "Tek el · 5 parmak · 5 nota")
-            if (s.calibration.isEmpty()) {
-                OutlinedButton(onClick = onCalibrate) { Text("Kalibrasyon önerilir") }
+            if (s.instrument == Instrument.AIR_GUITAR) {
+                Chip("Hava gitarı · Tel $strings/${AirStringPlayer.MAX_STRINGS}")
+                OutlinedButton(onClick = { air.clear() }) { Text("Telleri sil") }
+            } else {
+                Chip(if (s.handMode == HandMode.TWO_HANDS) "Çift el · 10 parmak · 10 nota" else "Tek el · 5 parmak · 5 nota")
+                if (s.calibration.isEmpty()) {
+                    OutlinedButton(onClick = onCalibrate) { Text("Kalibrasyon önerilir") }
+                }
             }
+        }
+        if (s.instrument == Instrument.AIR_GUITAR && strings == 0) {
+            Chip("İki elinde baş ve işaret parmağını birleştir, ellerini ayırarak teli ger, sonra parmaklarını aç. " +
+                "Teli çalmak için bir parmak ucunu telin üzerinden geçir. Uzun tel = kalın ses.")
         }
         Chip(info)
         if (err != null) Chip("Hata: $err", Color(0xAAFF4FD8))

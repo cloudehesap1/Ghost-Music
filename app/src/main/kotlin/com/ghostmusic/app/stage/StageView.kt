@@ -7,6 +7,8 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.view.View
+import com.ghostmusic.airstring.AirStringPlayer
+import com.ghostmusic.airstring.AirStringVisual
 import com.ghostmusic.app.session.TrackingSession
 import com.ghostmusic.handtracking.HandLandmarkIndex
 import com.ghostmusic.handtracking.HandSide
@@ -22,10 +24,11 @@ import kotlin.math.hypot
  * onDraw sırasında nesne ayırmaz (efekt havuzu ve Paint'ler önceden oluşturulur).
  */
 class StageView(context: Context) : View(context) {
-    enum class Mode { PLAY, SKELETON }
+    enum class Mode { PLAY, AIR_GUITAR, SKELETON }
 
     @Volatile var session: TrackingSession? = null
     @Volatile var player: PianoPlayer? = null
+    @Volatile var airPlayer: AirStringPlayer? = null
     @Volatile var showCamera = true
     @Volatile var effects = true
     @Volatile var mode = Mode.PLAY
@@ -102,7 +105,10 @@ class StageView(context: Context) : View(context) {
             }
         }
         val vs = player?.visual?.get()
-        if (mode == Mode.PLAY && vs != null) {
+        val av = airPlayer?.visual?.get()
+        if (mode == Mode.AIR_GUITAR) {
+            if (av != null) drawAir(canvas, av, now) else drawSkeletonOnly(canvas)
+        } else if (mode == Mode.PLAY && vs != null) {
             drawHands(canvas, vs)
             spawnEffects(vs)
         } else {
@@ -188,6 +194,77 @@ class StageView(context: Context) : View(context) {
                 canvas.drawText(PianoLayout.NOTE_NAMES[hv.fingerMidi[k]], tx, ty - r - 5f * density, labelPaint)
             }
         }
+    }
+
+    // ---- hava gitarı ----
+    private val gold = Color.rgb(255, 200, 87)
+    private val stringGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    private val stringCore = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    private val pegPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pinchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f * resources.displayMetrics.density }
+    private val segs = 28
+    private val linePts = FloatArray(segs * 4)
+    private val lastPluckSeen = HashMap<Int, Long>()
+
+    private fun drawAir(canvas: Canvas, av: AirStringVisual, now: Long) {
+        for (h in av.hands) drawSkeleton(canvas, h.image, if (h.labelSide == HandSide.LEFT) magenta else cyan)
+        var vibrating = false
+        for (s in av.strings) {
+            val t = av.lastPluckNs[s.id]?.let { (now - it) / 1e9f } ?: 99f
+            if (effects && t < 2.5f) vibrating = true
+            val prev = lastPluckSeen[s.id]
+            val lp = av.lastPluckNs[s.id]
+            if (lp != null && lp != prev) {
+                lastPluckSeen[s.id] = lp
+                if (effects) {
+                    val mx = sx((s.x1 + s.x2) / 2f)
+                    val my = sy((s.y1 + s.y2) / 2f)
+                    addFx(mx, my, 0f, gold, ring = true)
+                    addFx(mx, my, -90f * density, gold, ring = false)
+                }
+            }
+            drawString(canvas, s.x1, s.y1, s.x2, s.y2, if (effects && t < 2.5f) t else -1f, 255)
+            canvas.drawText(s.noteName, sx((s.x1 + s.x2) / 2f), sy((s.y1 + s.y2) / 2f) - 14f * density, labelPaint)
+        }
+        av.pending?.let { p ->
+            drawString(canvas, p.x1, p.y1, p.x2, p.y2, -1f, 130)
+            canvas.drawText(p.noteName, sx((p.x1 + p.x2) / 2f), sy((p.y1 + p.y2) / 2f) - 14f * density, labelPaint)
+        }
+        for (pt in av.pinchPoints) {
+            pt ?: continue
+            pinchPaint.color = gold
+            canvas.drawCircle(sx(pt[0]), sy(pt[1]), 12f * density, pinchPaint)
+        }
+        if (vibrating) animating = true
+    }
+
+    /** Tel: [vibT] ≥ 0 ise çekildikten bu yana geçen süre (sn) — sönen duran dalga olarak titrer. */
+    private fun drawString(canvas: Canvas, x1: Float, y1: Float, x2: Float, y2: Float, vibT: Float, alpha: Int) {
+        val ax = sx(x1); val ay = sy(y1); val bx = sx(x2); val by = sy(y2)
+        val dx = bx - ax; val dy = by - ay
+        val len = kotlin.math.hypot(dx, dy).coerceAtLeast(1f)
+        val nx = -dy / len; val ny = dx / len
+        val amp = if (vibT >= 0f) 9f * density * kotlin.math.exp(-vibT * 2.2f) else 0f
+        val wob = if (vibT >= 0f) kotlin.math.sin(2f * Math.PI.toFloat() * 16f * vibT) else 0f
+        var px = ax; var py = ay
+        for (i in 1..segs) {
+            val u = i / segs.toFloat()
+            val d = amp * wob * kotlin.math.sin(Math.PI.toFloat() * u)
+            val qx = ax + dx * u + nx * d
+            val qy = ay + dy * u + ny * d
+            val j = (i - 1) * 4
+            linePts[j] = px; linePts[j + 1] = py; linePts[j + 2] = qx; linePts[j + 3] = qy
+            px = qx; py = qy
+        }
+        stringGlow.color = Color.argb(alpha * 70 / 255, Color.red(gold), Color.green(gold), Color.blue(gold))
+        stringGlow.strokeWidth = 10f * density
+        if (effects) canvas.drawLines(linePts, stringGlow)
+        stringCore.color = Color.argb(alpha, 255, 236, 190)
+        stringCore.strokeWidth = 2.5f * density
+        canvas.drawLines(linePts, stringCore)
+        pegPaint.color = Color.argb(alpha, Color.red(gold), Color.green(gold), Color.blue(gold))
+        canvas.drawCircle(ax, ay, 5f * density, pegPaint)
+        canvas.drawCircle(bx, by, 5f * density, pegPaint)
     }
 
     private fun spawnEffects(vs: PianoVisualState) {

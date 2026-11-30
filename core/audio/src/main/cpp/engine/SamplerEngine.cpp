@@ -68,6 +68,7 @@ SamplerEngine::~SamplerEngine() { streamer_->stop(); }
 
 void SamplerEngine::setOutputSampleRate(int sr) {
     outRate_ = sr > 0 ? sr : 48000;
+    strings_.setSampleRate(outRate_);
     rateRatio_ = static_cast<double>(bank_.sampleRate()) / static_cast<double>(outRate_);
 }
 
@@ -296,6 +297,14 @@ void SamplerEngine::handle(const Event& e) {
         case EventType::AllOff:
             for (int f = 0; f < kNumFingers; ++f) noteOff(f);
             break;
+        case EventType::Pluck:
+            strings_.pluck(e.finger, e.paramValue, e.vel / 127.0f, e.paramId / 100.0f);
+            stats_.plucks.fetch_add(1, std::memory_order_relaxed);
+            break;
+        case EventType::Damp:
+            if (e.finger == 255) strings_.dampAll(40.0f);
+            else strings_.damp(e.finger, 40.0f);
+            break;
         case EventType::SetParam:
             params_.set(static_cast<ParamId>(e.paramId), e.paramValue);
             if (static_cast<ParamId>(e.paramId) == ParamId::MaxVoices) {
@@ -461,6 +470,8 @@ void SamplerEngine::render(float* out, int frames) {
             if (v.held) ++held;
         }
     }
+    strings_.render(out, frames);
+    stats_.activeStrings.store(strings_.active(), std::memory_order_relaxed);
     const float master = dbToLin(params_.masterGainDb);
     for (int i = 0; i < frames * 2; ++i) out[i] = softClip(out[i] * master);
 

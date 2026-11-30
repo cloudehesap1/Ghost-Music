@@ -499,6 +499,73 @@ void testRealtimeStress(Rig& rig, int seconds) {
                 " — masaüstü işlemci; telefon sonucu DEĞİLDİR");
 }
 
+Event pluckEv(int stringId, float hz, int amp = 110, int pan = 0) {
+    Event e;
+    e.type = EventType::Pluck;
+    e.finger = static_cast<uint8_t>(stringId);
+    e.paramValue = hz;
+    e.vel = static_cast<uint8_t>(amp);
+    e.paramId = pan;
+    return e;
+}
+
+void testStrings(Rig& rig) {
+    // Perde doğruluğu: sentezlenen telin temel frekansı (E2..E5)
+    const int nfft = 65536;
+    const double bin = 48000.0 / nfft;
+    double worst = 0;
+    std::string where;
+    for (int m = 40; m <= 76; m += 3) {
+        const double hz = 440.0 * std::pow(2.0, (m - 69) / 12.0);
+        rig.reset();
+        rig.eng->post(pluckEv(1, static_cast<float>(hz)));
+        auto out = renderSync(*rig.eng, 4800 + 32768);
+        const auto mag = magSpectrum(out, 4800, 32768, nfft);
+        const double f = peakFreq(mag, bin, hz * std::pow(2.0, -1.0 / 12), hz * std::pow(2.0, 1.0 / 12));
+        const double c = 1200.0 * std::log2(f / hz);
+        if (std::fabs(c) > std::fabs(worst)) { worst = c; where = nn(m); }
+    }
+    verdict("Tel perdesi E2–E5 ±5 cent", std::fabs(worst) <= 5.0, fmt("en büyük sapma %.2f cent ", worst) + where);
+
+    // Sönüm: sonsuza kadar çalmaz, NaN üretmez, ses yuvası serbest kalır
+    rig.reset();
+    rig.eng->post(pluckEv(2, 82.4f));
+    rig.eng->post(pluckEv(3, 659.3f));
+    bool nan = false;
+    double peak = 0;
+    int freedAt = -1;
+    std::vector<float> blk(kBlock * 2);
+    for (int b = 0; b < 48000 * 14 / kBlock; ++b) {
+        rig.eng->render(blk.data(), kBlock);
+        for (float x : blk) { if (std::isnan(x)) nan = true; peak = std::max(peak, static_cast<double>(std::fabs(x))); }
+        if (freedAt < 0 && rig.eng->strings().active() == 0) freedAt = b;
+    }
+    verdict("Tel sönümü (E2 + E5)", !nan && freedAt >= 0 && peak < 0.99,
+            "NaN " + std::string(nan ? "VAR" : "yok") + fmt(", tepe %.2f", peak) +
+                (freedAt >= 0 ? fmt(", sesler %.1f sn'de serbest kaldı", freedAt * kBlock / 48000.0) : ", serbest kalmadı"));
+
+    // Aynı tel yeniden çekilince eski titreşim söner (aynı tel için en fazla 1 ses + sönen 1 ses)
+    rig.reset();
+    for (int k = 0; k < 20; ++k) {
+        rig.eng->post(pluckEv(4, 196.0f));
+        renderSync(*rig.eng, kBlock * 4);
+    }
+    renderSync(*rig.eng, 4800);
+    verdict("Aynı tel tekrar çekilince eski titreşim söner", rig.eng->strings().active() == 1,
+            "20 hızlı çekişten sonra çalan tel sesi " + std::to_string(rig.eng->strings().active()));
+
+    // 6 tel + 10 piyano notası aynı anda: yük ve kırpılma
+    rig.reset();
+    for (int s = 0; s < 6; ++s) rig.eng->post(pluckEv(10 + s, 110.0f * (1 + s * 0.25f), 127, -80 + s * 30));
+    for (int f = 0; f < 10; ++f) rig.eng->post(on(f, 60 + f, 100));
+    const auto t0 = std::chrono::steady_clock::now();
+    auto out = renderSync(*rig.eng, 48000);
+    const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    double mx = 0;
+    for (float x : out) mx = std::max(mx, static_cast<double>(std::fabs(x)));
+    verdict("6 tel + 10 nota birlikte", mx <= 1.0, fmt("1 sn ses %.3f sn'de üretildi (masaüstü)", sec) + fmt(", tepe %.2f", mx));
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -538,6 +605,7 @@ int main(int argc, char** argv) {
     testPitch(rig);
     testAdjacentLevels(rig);
     testVelocityMonotonic(rig, quick);
+    testStrings(rig);
     testRealtimeStress(rig, quick ? 10 : 60);
     testRestrikeMatrix(rig, quick);
     line(gFailures == 0 ? "**Tüm ölçütler geçti.**" : ("**Kalan ölçüt sayısı: " + std::to_string(gFailures) + "**"));

@@ -10,13 +10,16 @@
 #include "SampleBank.h"
 #include "SpscQueue.h"
 #include "Streamer.h"
+#include "StringSynth.h"
 
 namespace ghost {
 
 constexpr int kNumFingers = 10;
 constexpr int kVoicePool = 40;      // fiziksel ses yuvası (32 mantıksal sınır + hızlı sönen çalınmış sesler için yedek)
 
-enum class EventType : uint8_t { NoteOn = 1, NoteOff = 2, AllOff = 3, SetParam = 4 };
+// Pluck: finger = tel kimliği, paramValue = frekans (Hz), vel = genlik 0..127, paramId = pan (-100..100)
+// Damp: finger = tel kimliği (255 = tüm teller)
+enum class EventType : uint8_t { NoteOn = 1, NoteOff = 2, AllOff = 3, SetParam = 4, Pluck = 5, Damp = 6 };
 
 struct Event {
     EventType type = EventType::NoteOn;
@@ -47,6 +50,8 @@ struct EngineStats {
     std::atomic<float> loadEma{0.0f};           // render süresi / blok süresi
     std::atomic<float> loadMax{0.0f};
     std::atomic<uint64_t> overloadBlocks{0};    // yük > 1.0 olan bloklar
+    std::atomic<uint64_t> plucks{0};
+    std::atomic<int> activeStrings{0};
 };
 
 // Son nota başlangıçları (gecikme ölçümü için): ses iş parçacığı yazar.
@@ -75,6 +80,7 @@ public:
     void render(float* out, int frames);
 
     Streamer& streamer() { return *streamer_; }
+    StringSynth& strings() { return strings_; }
     const EngineStats& stats() const { return stats_; }
     const OnsetRecord& onset(int i) const { return onsets_[i % kOnsetRing]; }
     uint32_t onsetWriteIndex() const { return onsetWrite_.load(std::memory_order_acquire); }
@@ -118,6 +124,7 @@ private:
     int lowLoadBlocks_ = 0;
     int effMax_ = 32;
     bool cheapInterp_ = false;
+    StringSynth strings_;
 };
 
 }  // namespace ghost

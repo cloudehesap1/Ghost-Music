@@ -98,6 +98,15 @@ class PianoAudioEngine {
     fun noteOff(finger: Int, captureNs: Long, frameId: Long): Boolean =
         isLoaded && NativeBridge.nativeNoteOff(handle, finger, captureNs, frameId)
 
+    /** Hava gitarı: [stringId] teli [hz] frekansında çekilir. [amp] 0..127, [pan] -1..1. */
+    fun pluck(stringId: Int, hz: Float, amp: Int = 110, pan: Float = 0f): Boolean =
+        isLoaded && NativeBridge.nativePluck(handle, stringId, hz, amp.coerceIn(0, 127), (pan.coerceIn(-1f, 1f) * 100).toInt())
+
+    /** Teli susturur; [stringId] = 255 tüm teller. */
+    fun damp(stringId: Int) {
+        if (isLoaded) NativeBridge.nativeDamp(handle, stringId)
+    }
+
     fun allNotesOff() {
         if (isLoaded) NativeBridge.nativeAllOff(handle)
     }

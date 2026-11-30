@@ -12,6 +12,7 @@ add_executable(engine_tests
   ${ENGINE}/SampleBank.cpp
   ${ENGINE}/Streamer.cpp
   ${ENGINE}/SamplerEngine.cpp
+  ${ENGINE}/StringSynth.cpp
   ${ENGINE}/dr_flac_impl.cpp)
 target_compile_options(engine_tests PRIVATE -Wall -Wextra -Wno-unused-parameter)
 target_link_libraries(engine_tests PRIVATE Threads::Threads)

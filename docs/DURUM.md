@@ -8,6 +8,12 @@
 > **30 Kasım, 2. düzeltme:** Cihaz ekran görüntüsünde düz parmakların da "kapalı" okunduğu görüldü (3B açı ölçümü
 > gerçek elde düz parmakta yüksek çıkıyor). Kapanma artık yalnızca 2B görüntü oranlarıyla ölçülüyor; baş parmak için
 > uç–serçe kökü mesafesi kullanılıyor. Ekran görüntüsündeki poz kalıcı birim testi olarak eklendi.
+> **30 Kasım, Hava gitarı:** Ayarlar → Enstrüman → "Hava gitarı". İki elde baş + işaret parmağı birleşince
+> aralarında tel oluşur, eller ayrıldıkça uzar, parmaklar açılınca tel ekranda sabit kalır (en fazla 6 tel,
+> "Telleri sil" düğmesi). Perde telin uzunluğundan gelir (uzun = pes, E2–E5, yarım tona yuvarlanır). Bir parmak ucu
+> telin üzerinden geçince tel çalar. Ses: genişletilmiş Karplus-Strong tel sentezi (kayıt değil). Masaüstü testleri:
+> perde sapması ≤ 0,04 cent, doğal sönüm (~6 sn E2), aynı tel tekrar çekilince üst üste binme yok.
+> Teller uygulama kapanınca kaydedilmez.
 > Aşağıdaki bölümlerde geçen "nota aralığı / C2–C7" ifadeleri bu güncellemeden öncesine aittir.
 
 Bu belge, bu sürümde **gerçekten yapılanları**, **nasıl doğrulandığını** ve **henüz doğrulanmayanları** ayırır.

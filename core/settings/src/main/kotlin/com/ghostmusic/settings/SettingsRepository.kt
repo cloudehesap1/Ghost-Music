@@ -14,7 +14,12 @@ import kotlinx.coroutines.flow.map
 enum class HandMode { ONE_HAND, TWO_HANDS }
 
 /** Ayarlarda yalnızca gerçekten çalışan enstrümanlar listelenir. */
-enum class Instrument(val displayName: String) { PIANO("Piyano") }
+enum class Instrument(val displayName: String) {
+    /** 10 parmak = 10 nota (piyano kayıtları). */
+    PIANO("Parmak notaları"),
+    /** İki elle tel ger, parmak ucuyla çal (tel sentezi). */
+    AIR_GUITAR("Hava gitarı"),
+}
 
 data class AppSettings(
     val instrument: Instrument = Instrument.PIANO,
