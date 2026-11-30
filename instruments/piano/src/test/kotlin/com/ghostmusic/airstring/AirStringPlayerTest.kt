@@ -15,8 +15,10 @@ class AirStringPlayerTest {
     private class Sink : StringSink {
         val plucks = ArrayList<Pair<Int, Float>>()
         val damps = ArrayList<Int>()
+        val amps = ArrayList<Int>()
         override fun pluck(stringId: Int, hz: Float, amp: Int, pan: Float, captureNs: Long, frameId: Long) {
             plucks.add(stringId to hz)
+            amps.add(amp)
         }
         override fun damp(stringId: Int) {
             damps.add(stringId)
@@ -51,15 +53,21 @@ class AirStringPlayerTest {
         frame++
     }
 
-    /** Sol el (lx) ve sağ el (rx) tutarak teli gerer, sonra sağ el bırakır. */
+    /** İki el ortada tutma noktalarını birleştirir, (lx, rx)'e ayrılarak teli gerer, sonra sağ el bırakır. */
     private fun makeString(p: AirStringPlayer, lx: Float, rx: Float, y: Float = 0.5f) {
-        repeat(4) { step(p, hand(HandSide.LEFT, lx, y, true), hand(HandSide.RIGHT, rx, y, true)) }
+        val c = (lx + rx) / 2f
+        repeat(3) { step(p, hand(HandSide.LEFT, c, y, true), hand(HandSide.RIGHT, c + 0.01f, y, true)) }
+        for (i in 1..6) {
+            val u = i / 6f
+            step(p, hand(HandSide.LEFT, c + (lx - c) * u, y, true), hand(HandSide.RIGHT, c + 0.01f + (rx - c - 0.01f) * u, y, true))
+        }
         repeat(2) { step(p, hand(HandSide.LEFT, lx, y, true), hand(HandSide.RIGHT, rx, y, false)) }
     }
 
     @Test
     fun pinchingBothHandsCreatesStringThatStaysAfterRelease() {
         val p = AirStringPlayer(Sink())
+        repeat(3) { step(p, hand(HandSide.LEFT, 0.5f, 0.5f, true), hand(HandSide.RIGHT, 0.51f, 0.5f, true)) }
         repeat(3) { step(p, hand(HandSide.LEFT, 0.3f, 0.5f, true), hand(HandSide.RIGHT, 0.7f, 0.5f, true)) }
         assertNotNull("tutarken geçici tel görünür", p.visual.get()!!.pending)
         repeat(2) { step(p, hand(HandSide.LEFT, 0.3f, 0.5f, false), hand(HandSide.RIGHT, 0.7f, 0.5f, false)) }
@@ -76,11 +84,36 @@ class AirStringPlayerTest {
     @Test
     fun stretchingMakesLowerNote() {
         val p = AirStringPlayer(Sink())
+        repeat(3) { step(p, hand(HandSide.LEFT, 0.5f, 0.5f, true), hand(HandSide.RIGHT, 0.51f, 0.5f, true)) }
         repeat(3) { step(p, hand(HandSide.LEFT, 0.4f, 0.5f, true), hand(HandSide.RIGHT, 0.6f, 0.5f, true)) }
         val short = p.visual.get()!!.pending!!.midi
         repeat(3) { step(p, hand(HandSide.LEFT, 0.1f, 0.5f, true), hand(HandSide.RIGHT, 0.9f, 0.5f, true)) }
         val long = p.visual.get()!!.pending!!.midi
         assertTrue("uzun tel ($long) kısa telden ($short) pes", long < short)
+    }
+
+    @Test
+    fun pinchingWithoutHandsTouchingDoesNotCreateString() {
+        val p = AirStringPlayer(Sink())
+        // eller baştan ayrı tutuyor: tel oluşmamalı
+        repeat(5) { step(p, hand(HandSide.LEFT, 0.3f, 0.5f, true), hand(HandSide.RIGHT, 0.7f, 0.5f, true)) }
+        assertNull(p.visual.get()!!.pending)
+        assertTrue(p.visual.get()!!.waitingForTouch)
+        repeat(2) { step(p, hand(HandSide.LEFT, 0.3f, 0.5f, false), hand(HandSide.RIGHT, 0.7f, 0.5f, false)) }
+        assertEquals(0, p.visual.get()!!.strings.size)
+    }
+
+    @Test
+    fun fasterStrikeIsStronger() {
+        val sink = Sink()
+        val p = AirStringPlayer(sink)
+        makeString(p, 0.3f, 0.7f)  // tel y ≈ 0.38
+        // yavaş geçiş (~0.6/sn)
+        for (ty in listOf(0.30f, 0.32f, 0.34f, 0.36f, 0.40f, 0.42f)) step(p, hand(HandSide.RIGHT, 0.8f, 0.8f, false, mapOf(12 to (0.45f to ty))))
+        // hızlı geçiş (~4.5/sn)
+        for (ty in listOf(0.53f, 0.38f + 0.075f, 0.38f - 0.075f, 0.23f)) step(p, hand(HandSide.RIGHT, 0.8f, 0.8f, false, mapOf(12 to (0.45f to ty))))
+        assertEquals(2, sink.amps.size)
+        assertTrue("hızlı ${sink.amps[1]} > yavaş ${sink.amps[0]}", sink.amps[1] > sink.amps[0] + 40)
     }
 
     @Test

@@ -3,7 +3,7 @@
 Bu testler bilgisayarda, gerçek Salamander asset'leriyle çalışır. Ses doğruluğunu ve algoritmayı doğrular;
 **telefon performansını ölçmez.** Cihaz testleri (T1–T18) ayrı yapılmalıdır.
 
-Yükleme: 126 örnek, RAM'deki head + release: 28.3 MB, masaüstünde yükleme süresi 0.44 sn
+Yükleme: 126 örnek, RAM'deki head + release: 28.3 MB, masaüstünde yükleme süresi 0.33 sn
 Kayıt seviye düzeltmesi (klavye boyunca yumuşatma): ortanca 1.54 dB, en büyük 8.14 dB
 
 | Test | Sonuç | Ayrıntı |
@@ -17,10 +17,11 @@ Kayıt seviye düzeltmesi (klavye boyunca yumuşatma): ortanca 1.54 dB, en büy�
 | T19 Hız → ses yüksekliği tekdüzeliği | GEÇTİ | en büyük düşüş 0.00 dB (C-1 hız 0) |
 | T19 Komşu hız adımı ≤ 1 dB | GEÇTİ | en büyük adım 0.55 dB (B6 hız 37), p99 adım 0.49 dB, 61 nota × 127 hız |
 | Tel perdesi E2–E5 ±5 cent | GEÇTİ | en büyük sapma -0.04 cent G2 |
-| Tel sönümü (E2 + E5) | GEÇTİ | NaN yok, tepe 0.37, sesler 6.2 sn'de serbest kaldı |
+| Tel sönümü (E2 + E5) | GEÇTİ | NaN yok, tepe 0.28, sesler 6.1 sn'de serbest kaldı |
 | Aynı tel tekrar çekilince eski titreşim söner | GEÇTİ | 20 hızlı çekişten sonra çalan tel sesi 1 |
-| 6 tel + 10 nota birlikte | GEÇTİ | 1 sn ses 0.011 sn'de üretildi (masaüstü), tepe 0.99 |
-| Gerçek zamanlı yük testi (masaüstü) | GEÇTİ | 60 sn, 1076 nota; tampon açlığı 0, en yüksek ses 32, render süresi p50 65 µs / p99 144 µs / p99.9 435 µs / en uzun 10698 µs (blok bütçesi 4000 µs) — masaüstü işlemci; telefon sonucu DEĞİLDİR |
+| Vuruş gücü: sert = yüksek + parlak | GEÇTİ | sert vuruş 9.9 dB daha yüksek, tını merkezi 2679 Hz → 3480 Hz |
+| 6 tel + 10 nota birlikte | GEÇTİ | 1 sn ses 0.013 sn'de üretildi (masaüstü), tepe 0.95 |
+| Gerçek zamanlı yük testi (masaüstü) | GEÇTİ | 60 sn, 1076 nota; tampon açlığı 0, en yüksek ses 32, render süresi p50 65 µs / p99 136 µs / p99.9 742 µs / en uzun 8071 µs (blok bütçesi 4000 µs) — masaüstü işlemci; telefon sonucu DEĞİLDİR |
 
 ### T23 Tekrar vuruş matrisi
 Tık ölçüsü: eski sesin (A−B) yüksek frekans enerjisinin olay sonrası/öncesi oranı (dB). 0 dB civarı = tık yok;

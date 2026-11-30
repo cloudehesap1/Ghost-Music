@@ -118,8 +118,8 @@ private fun CalibrationContent(app: GhostApplication, onBack: () -> Unit) {
         }
     }
 
-    Row(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxHeight().weight(1.2f)) {
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().weight(1f)) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { c ->
@@ -134,7 +134,7 @@ private fun CalibrationContent(app: GhostApplication, onBack: () -> Unit) {
             )
         }
         Column(
-            Modifier.fillMaxHeight().weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

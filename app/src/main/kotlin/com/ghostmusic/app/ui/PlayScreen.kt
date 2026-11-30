@@ -111,6 +111,7 @@ private fun PlayContent(app: GhostApplication, onBack: () -> Unit, onCalibrate: 
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun TopBar(
     app: GhostApplication,
@@ -123,10 +124,12 @@ private fun TopBar(
 ) {
     var info by remember { mutableStateOf("") }
     var strings by remember { mutableStateOf(0) }
+    var waiting by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         while (true) {
             val hands = session.lastFrame.get()?.hands?.size ?: 0
             strings = air.stringCount()
+            waiting = air.visual.get()?.waitingForTouch == true
             val st = app.audio.stats()
             info = buildString {
                 append("El: $hands · Kamera ${session.cameraFps.toInt()} fps · Takip ${session.trackFps.toInt()} fps (${session.delegateName})")
@@ -139,7 +142,10 @@ private fun TopBar(
         }
     }
     Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        androidx.compose.foundation.layout.FlowRow(
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             OutlinedButton(onClick = onBack) { Text("‹ Geri") }
             if (s.instrument == Instrument.AIR_GUITAR) {
                 Chip("Hava gitarı · Tel $strings/${AirStringPlayer.MAX_STRINGS}")
@@ -151,9 +157,12 @@ private fun TopBar(
                 }
             }
         }
-        if (s.instrument == Instrument.AIR_GUITAR && strings == 0) {
-            Chip("İki elinde baş ve işaret parmağını birleştir, ellerini ayırarak teli ger, sonra parmaklarını aç. " +
-                "Teli çalmak için bir parmak ucunu telin üzerinden geçir. Uzun tel = kalın ses.")
+        if (s.instrument == Instrument.AIR_GUITAR && waiting) {
+            Chip("Tel için iki elinin parmak uçlarını birbirine değdir, sonra ellerini ayır.", Color(0xAA7A5A00))
+        } else if (s.instrument == Instrument.AIR_GUITAR && strings == 0) {
+            Chip("İki elde baş ve işaret parmağını birleştir, iki elin parmaklarını birbirine değdir, " +
+                "ellerini ayırarak teli ger, sonra parmaklarını aç. Çalmak için parmak ucunu telin üzerinden geçir; " +
+                "ne kadar hızlı geçersen o kadar güçlü çalar. Uzun tel = kalın ses.")
         }
         Chip(info)
         if (err != null) Chip("Hata: $err", Color(0xAAFF4FD8))

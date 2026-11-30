@@ -29,6 +29,10 @@ class AirStringVisual(
     val strings: List<AirString>,
     /** tel kimliği -> son çekilme zamanı (System.nanoTime tabanı) */
     val lastPluckNs: Map<Int, Long>,
+    /** tel kimliği -> son çekilmenin gücü 0..1 (titreşim genliği) */
+    val lastPluckPower: Map<Int, Float>,
+    /** İki el tutuyor ama parmaklar birbirine değmiyor: "ellerini birleştir" ipucu için. */
+    val waitingForTouch: Boolean,
     /** Oluşturulmakta olan tel (iki el tutuyorken), yoksa null. */
     val pending: AirString?,
     val hands: List<TrackedHand>,
@@ -38,10 +42,12 @@ class AirStringVisual(
 
 /**
  * Hava gitarı:
- *  - İki elde de baş + işaret parmağı birbirine değince ikisinin arasında bir tel oluşur; eller ayrıldıkça uzar.
+ *  - İki elde de baş + işaret parmağı birleşik (tutma) ve iki elin tutma noktaları BİRBİRİNE DEĞİNCE tel başlar;
+ *    eller ayrıldıkça uzar. Eller ayrı ayrı tutuyorsa tel oluşmaz.
  *  - Ellerden biri bırakınca tel ekranda olduğu yerde sabit kalır (yeterince uzunsa).
  *  - Perde telin uzunluğundan gelir (uzun tel = pes), en yakın yarım tona yuvarlanır (E2..E5).
- *  - Herhangi bir parmak ucu telin üzerinden geçince tel çalar.
+ *  - Herhangi bir parmak ucu telin üzerinden geçince tel çalar; geçiş hızı ne kadar yüksekse ses o kadar güçlü
+ *    (ve tel o kadar çok titrer).
  * Yalnızca el takip sonuç iş parçacığından çağrılır; [clear] herhangi bir iş parçacığından çağrılabilir.
  */
 class AirStringPlayer(private val sink: StringSink) {
@@ -56,7 +62,18 @@ class AirStringPlayer(private val sink: StringSink) {
         const val MAX_MIDI = 76         // E5
         const val BAND = 0.012f         // telin iki yanındaki ölü bölge (titremeden çalmayı önler)
         const val REFRACTORY_NS = 60_000_000L
-        const val AMPLITUDE = 110
+        /** İki elin tutma noktaları arasındaki uzaklık / avuç genişliği bunun altındaysa "değdi" sayılır. */
+        const val TOUCH_START = 0.8f
+        /** Geçiş hızı (görüntü yüksekliği/sn) -> güç: SLOW'da en yumuşak, FAST'te en sert. */
+        const val SPEED_SLOW = 0.3f
+        const val SPEED_FAST = 3.5f
+        const val MIN_AMP = 30
+        const val MAX_AMP = 127
+
+        fun ampForSpeed(speed: Float): Int {
+            val n = ((speed - SPEED_SLOW) / (SPEED_FAST - SPEED_SLOW)).coerceIn(0f, 1f)
+            return (MIN_AMP + (MAX_AMP - MIN_AMP) * n.toDouble().pow(0.7)).roundToInt()
+        }
         /** Parmak ucu tek karede bundan fazla sıçrarsa takip kopması sayılır; çekiş üretmez. */
         const val MAX_JUMP = 0.35f
         private val TIPS = intArrayOf(4, 8, 12, 16, 20)
@@ -68,6 +85,9 @@ class AirStringPlayer(private val sink: StringSink) {
     private val assigner = HandSideAssigner()
     private val strings = ArrayList<AirString>()
     private val lastPluck = HashMap<Int, Long>()
+    private val lastPower = HashMap<Int, Float>()
+    private val palmW = FloatArray(2)
+    private var prevT = 0L
     private var nextId = 0
     private val pinched = BooleanArray(2)
     private var creating = false
@@ -106,6 +126,7 @@ class AirStringPlayer(private val sink: StringSink) {
                 pinched[s] = false
                 continue
             }
+            palmW[s] = palmWidth(h.image, aspect)
             val r = pinchRatio(h.image, aspect)
             pinched[s] = if (pinched[s]) r < PINCH_OFF else r < PINCH_ON
             if (pinched[s]) {
@@ -115,10 +136,16 @@ class AirStringPlayer(private val sink: StringSink) {
         // --- tel oluşturma ---
         val a = pinchPts[0]
         val b = pinchPts[1]
+        var waiting = false
         if (a != null && b != null) {
-            creating = true
             val len = hypot((a[0] - b[0]) * aspect, a[1] - b[1])
-            pending = AirString(-1, a[0], a[1], b[0], b[1], midiForLength(len))
+            // Tel yalnızca iki elin tutma noktaları birbirine değince başlar; sonra eller ayrıldıkça uzar.
+            if (!creating && len < TOUCH_START * minOf(palmW[0], palmW[1])) creating = true
+            if (creating) {
+                pending = AirString(-1, a[0], a[1], b[0], b[1], midiForLength(len))
+            } else {
+                waiting = true
+            }
         } else if (creating) {
             creating = false
             val p = pending
@@ -142,6 +169,8 @@ class AirStringPlayer(private val sink: StringSink) {
             }
         }
         // --- çalma: parmak ucu telin bir yanından öbür yanına geçerse ---
+        val dt = if (prevT == 0L || t <= prevT) 1f / 30f else (t - prevT) / 1e9f
+        prevT = t
         for (sl in 0..1) {
             val h = slots[sl]
             if (h == null) {
@@ -161,7 +190,8 @@ class AirStringPlayer(private val sink: StringSink) {
                 val py = h.image[TIPS[k] * 2 + 1]
                 val key = sl * 5 + k
                 val pt = prevTip.getOrPut(key) { floatArrayOf(px * aspect, py) }
-                val jumped = hypot(px * aspect - pt[0], py - pt[1]) > MAX_JUMP
+                val moved = hypot(px * aspect - pt[0], py - pt[1])
+                val jumped = moved > MAX_JUMP
                 pt[0] = px * aspect
                 pt[1] = py
                 val m = sides.getOrPut(key) { HashMap() }
@@ -172,13 +202,17 @@ class AirStringPlayer(private val sink: StringSink) {
                     m[s.id] = side
                     if (!jumped && prev != null && prev != side && t - (lastPluck[s.id] ?: Long.MIN_VALUE / 2) >= REFRACTORY_NS) {
                         lastPluck[s.id] = t
+                        val amp = ampForSpeed(moved / dt)
+                        lastPower[s.id] = amp / MAX_AMP.toFloat()
                         val pan = (((s.x1 + s.x2) / 2f) * 2f - 1f).coerceIn(-1f, 1f) * 0.7f
-                        sink.pluck(s.id, s.hz, AMPLITUDE, pan, t, frame.frameId)
+                        sink.pluck(s.id, s.hz, amp, pan, t, frame.frameId)
                     }
                 }
             }
         }
-        visual.set(AirStringVisual(strings.toList(), HashMap(lastPluck), pending, frame.hands, pinchPts.toList()))
+        visual.set(
+            AirStringVisual(strings.toList(), HashMap(lastPluck), HashMap(lastPower), waiting, pending, frame.hands, pinchPts.toList())
+        )
     }
 
     /**
@@ -199,6 +233,12 @@ class AirStringPlayer(private val sink: StringSink) {
         val dist = (dx * qy - dy * qx) / kotlin.math.sqrt(len2)
         if (abs(dist) < BAND) return 0
         return if (dist > 0) 1 else -1
+    }
+
+    private fun palmWidth(img: FloatArray, aspect: Float): Float {
+        val w = hypot((img[5 * 2] - img[17 * 2]) * aspect, img[5 * 2 + 1] - img[17 * 2 + 1])
+        val l = hypot((img[0] - img[9 * 2]) * aspect, img[1] - img[9 * 2 + 1])
+        return maxOf(w, 0.5f * l)
     }
 
     private fun pinchRatio(img: FloatArray, aspect: Float): Float {

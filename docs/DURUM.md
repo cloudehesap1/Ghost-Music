@@ -14,6 +14,10 @@
 > telin üzerinden geçince tel çalar. Ses: genişletilmiş Karplus-Strong tel sentezi (kayıt değil). Masaüstü testleri:
 > perde sapması ≤ 0,04 cent, doğal sönüm (~6 sn E2), aynı tel tekrar çekilince üst üste binme yok.
 > Teller uygulama kapanınca kaydedilmez.
+> **30 Kasım, 2. tur:** Tel artık yalnızca iki elin tutma noktaları birbirine değince başlar. Geçiş hızı ses gücünü
+> (30–127), tınının parlaklığını ve ekrandaki titreşim genliğini belirler. Gerçekçilik için akustik gitar gövde
+> rezonansları (~102, 205, 395 Hz, 2,5 kHz), pena tıkırtısı ve çelik tele yakın döngü filtresi eklendi.
+> Uygulama dikey ekrana geçti.
 > Aşağıdaki bölümlerde geçen "nota aralığı / C2–C7" ifadeleri bu güncellemeden öncesine aittir.
 
 Bu belge, bu sürümde **gerçekten yapılanları**, **nasıl doğrulandığını** ve **henüz doğrulanmayanları** ayırır.

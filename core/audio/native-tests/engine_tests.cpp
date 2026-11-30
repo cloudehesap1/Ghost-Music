@@ -554,6 +554,24 @@ void testStrings(Rig& rig) {
     verdict("Aynı tel tekrar çekilince eski titreşim söner", rig.eng->strings().active() == 1,
             "20 hızlı çekişten sonra çalan tel sesi " + std::to_string(rig.eng->strings().active()));
 
+    // Vuruş gücü: sert vuruş hem daha yüksek hem daha parlak olmalı
+    auto centroid = [&](const std::vector<float>& x) {
+        const auto mag = magSpectrum(x, 0, 16384, 16384);
+        double num = 0, den = 0;
+        for (size_t i = 1; i < mag.size(); ++i) { num += i * mag[i]; den += mag[i]; }
+        return num / den * 48000.0 / 16384;
+    };
+    rig.reset();
+    rig.eng->post(pluckEv(5, 110.0f, 35));
+    auto soft = renderSync(*rig.eng, 16384);
+    rig.reset();
+    rig.eng->post(pluckEv(5, 110.0f, 127));
+    auto hard = renderSync(*rig.eng, 16384);
+    const double dDb = rmsDb(hard, 0, 9600) - rmsDb(soft, 0, 9600);
+    const double cs = centroid(soft), ch = centroid(hard);
+    verdict("Vuruş gücü: sert = yüksek + parlak", dDb > 6.0 && ch > cs * 1.2,
+            fmt("sert vuruş %.1f dB daha yüksek", dDb) + fmt(", tını merkezi %.0f Hz", cs) + fmt(" → %.0f Hz", ch));
+
     // 6 tel + 10 piyano notası aynı anda: yük ve kırpılma
     rig.reset();
     for (int s = 0; s < 6; ++s) rig.eng->post(pluckEv(10 + s, 110.0f * (1 + s * 0.25f), 127, -80 + s * 30));

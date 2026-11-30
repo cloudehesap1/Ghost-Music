@@ -223,11 +223,12 @@ class StageView(context: Context) : View(context) {
                     addFx(mx, my, -90f * density, gold, ring = false)
                 }
             }
-            drawString(canvas, s.x1, s.y1, s.x2, s.y2, if (effects && t < 2.5f) t else -1f, 255)
+            val power = av.lastPluckPower[s.id] ?: 0.6f
+            drawString(canvas, s.x1, s.y1, s.x2, s.y2, if (effects && t < 2.5f) t else -1f, 255, power)
             canvas.drawText(s.noteName, sx((s.x1 + s.x2) / 2f), sy((s.y1 + s.y2) / 2f) - 14f * density, labelPaint)
         }
         av.pending?.let { p ->
-            drawString(canvas, p.x1, p.y1, p.x2, p.y2, -1f, 130)
+            drawString(canvas, p.x1, p.y1, p.x2, p.y2, -1f, 130, 0f)
             canvas.drawText(p.noteName, sx((p.x1 + p.x2) / 2f), sy((p.y1 + p.y2) / 2f) - 14f * density, labelPaint)
         }
         for (pt in av.pinchPoints) {
@@ -239,12 +240,13 @@ class StageView(context: Context) : View(context) {
     }
 
     /** Tel: [vibT] ≥ 0 ise çekildikten bu yana geçen süre (sn) — sönen duran dalga olarak titrer. */
-    private fun drawString(canvas: Canvas, x1: Float, y1: Float, x2: Float, y2: Float, vibT: Float, alpha: Int) {
+    /** [power] 0..1: çekiş gücü — titreşim genliği ve süresi buna bağlı. */
+    private fun drawString(canvas: Canvas, x1: Float, y1: Float, x2: Float, y2: Float, vibT: Float, alpha: Int, power: Float) {
         val ax = sx(x1); val ay = sy(y1); val bx = sx(x2); val by = sy(y2)
         val dx = bx - ax; val dy = by - ay
         val len = kotlin.math.hypot(dx, dy).coerceAtLeast(1f)
         val nx = -dy / len; val ny = dx / len
-        val amp = if (vibT >= 0f) 9f * density * kotlin.math.exp(-vibT * 2.2f) else 0f
+        val amp = if (vibT >= 0f) (3f + 17f * power) * density * kotlin.math.exp(-vibT * (3.2f - 1.6f * power)) else 0f
         val wob = if (vibT >= 0f) kotlin.math.sin(2f * Math.PI.toFloat() * 16f * vibT) else 0f
         var px = ax; var py = ay
         for (i in 1..segs) {

@@ -76,7 +76,7 @@ fun SettingsScreen(
                 "El modu ve kalibrasyon yalnızca Parmak notaları için geçerlidir.", fontSize = 13.sp, color = Color.Gray)
         }
         Section("El modu")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilterChip(
                 selected = s.handMode == HandMode.ONE_HAND,
                 onClick = { scope.launch { repo.setHandMode(HandMode.ONE_HAND) } },

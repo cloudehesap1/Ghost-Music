@@ -32,14 +32,14 @@ import com.ghostmusic.settings.AppSettings
 fun HomeScreen(app: GhostApplication, onStart: () -> Unit, onSettings: () -> Unit) {
     val settings by app.settings.settings.collectAsStateWithLifecycle(AppSettings())
     val audio by app.audioState.collectAsStateWithLifecycle()
-    Row(
+    Column(
         Modifier.fillMaxSize().padding(32.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(painterResource(R.drawable.ic_logo), contentDescription = "Ghost-Music logosu", modifier = Modifier.size(160.dp))
-        Spacer(Modifier.width(40.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Spacer(Modifier.height(28.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Ghost-Music", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = GhostCyan)
             Text("Seçili enstrüman: ${settings.instrument.displayName}", fontSize = 18.sp)
             when (val a = audio) {

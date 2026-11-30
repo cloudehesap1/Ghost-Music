@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -100,8 +101,8 @@ private fun MeasureContent(app: GhostApplication, onBack: () -> Unit) {
         }
     }
 
-    Row(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxHeight().weight(1f)) {
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().weight(1f)) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { c ->
@@ -115,7 +116,7 @@ private fun MeasureContent(app: GhostApplication, onBack: () -> Unit) {
             )
         }
         Column(
-            Modifier.fillMaxHeight().weight(1f).verticalScroll(rememberScrollState()).padding(12.dp),
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
