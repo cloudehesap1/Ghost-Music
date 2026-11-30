@@ -31,6 +31,23 @@ class FingerControllerTest {
     }
 
     @Test
+    fun withoutVelocityGateSlowCloseAlsoPlays() {
+        val ctl = FingerController(FingerThresholds.defaults(0.5f, thumb = false))
+        val seq = List(10) { 10f } + ramp(10f, 150f, 90) + List(10) { 150f }
+        assertEquals(1, run(ctl, seq).count { it == FingerController.NOTE_ON })
+    }
+
+    @Test
+    fun fullCloseAndHalfClosePlay() {
+        for (peak in listOf(90f, 180f)) {
+            val ctl = FingerController(FingerThresholds.defaults(0.5f, thumb = false))
+            val ev = run(ctl, List(10) { 10f } + ramp(10f, peak, 3) + List(8) { peak } + ramp(peak, 10f, 3) + List(8) { 10f })
+            assertEquals("tepe $peak", 1, ev.count { it == FingerController.NOTE_ON })
+            assertEquals("tepe $peak", 1, ev.count { it == FingerController.NOTE_OFF })
+        }
+    }
+
+    @Test
     fun handEnteringAsFistDoesNotTriggerUntilOpened() {
         val ctl = FingerController(th)
         val bent = run(ctl, List(20) { 130f })

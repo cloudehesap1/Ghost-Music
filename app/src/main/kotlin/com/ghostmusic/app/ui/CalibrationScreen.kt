@@ -69,6 +69,7 @@ private class CalHolder(val mode: HandMode) {
     } else null
     val assigner = HandSideAssigner()
     @Volatile var assigned: Array<com.ghostmusic.handtracking.TrackedHand?> = arrayOfNulls(2)
+    @Volatile var aspect: Float = 4f / 3f
     fun restart() {
         session = if (mode == HandMode.TWO_HANDS) CalibrationSession(mode, listOf(HandSide.LEFT, HandSide.RIGHT)) else null
         assigner.reset()
@@ -93,6 +94,7 @@ private fun CalibrationContent(app: GhostApplication, onBack: () -> Unit) {
         tracking.consumer = { f ->
             val a = holder.assigner.assign(f.hands, holder.mode)
             holder.assigned = a
+            holder.aspect = f.imageWidth.toFloat() / f.imageHeight.coerceAtLeast(1)
             if (holder.session == null && holder.mode == HandMode.ONE_HAND) {
                 val side = if (a[1] != null) HandSide.RIGHT else if (a[0] != null) HandSide.LEFT else null
                 if (side != null) holder.session = CalibrationSession(holder.mode, listOf(side))
@@ -201,7 +203,7 @@ private fun CalibrationPanel(
         }
         CalibrationSession.Phase.FINGER -> if (st?.side != null) {
             val id = PianoLayout.fingerId(st.side!!, st.finger)
-            Text("${fingerLabel(id)} parmağınızı 8 kez, piyanoya basar gibi bükün.", fontSize = 18.sp)
+            Text("${fingerLabel(id)} parmağınızı 8 kez kapatıp açın.", fontSize = 18.sp)
             Text("Diğer parmaklarınızı doğal bırakın; zorla sabit tutmayın.", fontSize = 13.sp, color = Color.Gray)
             Text("Vuruş: ${cs.strikesInStep} / 8", fontSize = 16.sp)
             LinearProgressIndicator(progress = { cs.strikesInStep / 8f }, modifier = Modifier.fillMaxWidth())
@@ -220,13 +222,14 @@ private fun FineTunePanel(app: GhostApplication, holder: CalHolder, profile: Cal
         Text("Önce kalibrasyon yapın.")
         return
     }
-    Text("Çubuk: parmağın anlık bükülmesi. Cyan çizgi: çalma eşiği, gri çizgi: bırakma eşiği. " +
+    Text("Çubuk: parmağın anlık kapanması (0 = düz, 180 = tam kapalı). Cyan çizgi: çalma eşiği, gri çizgi: bırakma eşiği. " +
         "Kaydırıcı + : daha fazla bükmek gerekir (yanlış notayı azaltır), − : daha hassas.", fontSize = 12.sp, color = Color.Gray)
     val live = FloatArray(10) { Float.NaN }
     val buf = FloatArray(5)
+    val aspect = holder.aspect
     for (side in 0..1) {
         val h = holder.assigned[side] ?: continue
-        HandGeometry.flexAngles(h.world, buf)
+        HandGeometry.fingerFlex(h.world, h.image, aspect, buf)
         for (k in 0 until 5) live[side * 5 + k] = buf[k]
     }
     for (f in 0 until 10) {

@@ -45,8 +45,9 @@ class HandTracker(
     private val lastTs = AtomicLong(0)
     @Volatile private var closed = false
     @Volatile var minDetectionConfidence = 0.5f
-    @Volatile var minPresenceConfidence = 0.5f
-    @Volatile var minTrackingConfidence = 0.5f
+    // Parmaklar avuca kapanırken el görüntüsü değişir; takibin kopmaması için varlık/takip eşikleri düşük tutulur.
+    @Volatile var minPresenceConfidence = 0.3f
+    @Volatile var minTrackingConfidence = 0.3f
 
     val droppedFrames = AtomicLong(0)
     val processedFrames = AtomicLong(0)

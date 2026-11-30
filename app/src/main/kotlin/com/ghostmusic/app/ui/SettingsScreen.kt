@@ -67,7 +67,7 @@ fun SettingsScreen(
         Slider(value = s.volume, onValueChange = { v -> scope.launch { repo.setVolume(v) } })
         Section("El takip hassasiyeti: %${(s.sensitivity * 100).toInt()}")
         Text(
-            "Düşük: yanlış notaya daha dayanıklı, daha fazla bükmek gerekir. Yüksek: hafif hareketle çalar.",
+            "Düşük: parmağı daha çok kapatmak gerekir (yanlış notaya dayanıklı). Yüksek: az kapatınca çalar.",
             fontSize = 13.sp, color = Color.Gray,
         )
         Slider(value = s.sensitivity, onValueChange = { v -> scope.launch { repo.setSensitivity(v) } })
@@ -76,12 +76,12 @@ fun SettingsScreen(
             FilterChip(
                 selected = s.handMode == HandMode.ONE_HAND,
                 onClick = { scope.launch { repo.setHandMode(HandMode.ONE_HAND) } },
-                label = { Text("Tek el (C2–C7)") },
+                label = { Text("Tek el (5 nota: C4–G4)") },
             )
             FilterChip(
                 selected = s.handMode == HandMode.TWO_HANDS,
                 onClick = { scope.launch { repo.setHandMode(HandMode.TWO_HANDS) } },
-                label = { Text("Çift el (sol C2–B3, sağ C4–C7)") },
+                label = { Text("Çift el (10 nota: sol C4–G4, sağ A4–E5)") },
             )
         }
         SwitchRow("Kamera görüntüsü", s.showCamera) { v -> scope.launch { repo.setShowCamera(v) } }

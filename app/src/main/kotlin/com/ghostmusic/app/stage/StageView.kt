@@ -17,7 +17,7 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 
 /**
- * Kamera görüntüsü + el iskeleti + ellerin üzerinde holografik piyano tuşları + nota efektleri.
+ * Kamera görüntüsü + el iskeleti + parmak uçlarında nota halkaları + nota efektleri.
  * Kamera görüntüsü, el takibine verilen bitmap'in kendisidir (aynı koordinat sistemi → birebir hizalı).
  * onDraw sırasında nesne ayırmaz (efekt havuzu ve Paint'ler önceden oluşturulur).
  */
@@ -104,7 +104,6 @@ class StageView(context: Context) : View(context) {
         val vs = player?.visual?.get()
         if (mode == Mode.PLAY && vs != null) {
             drawHands(canvas, vs)
-            drawMiniKeyboard(canvas, vs)
             spawnEffects(vs)
         } else {
             drawSkeletonOnly(canvas)
@@ -158,6 +157,7 @@ class StageView(context: Context) : View(context) {
         }
     }
 
+    /** Her parmak ucunda bir halka + nota adı. Parmak kapanınca halka dolar ve parlar. (Dikdörtgen/klavye yok.) */
     private fun drawHands(canvas: Canvas, vs: PianoVisualState) {
         for (hv in vs.hands) {
             hv ?: continue
@@ -166,77 +166,26 @@ class StageView(context: Context) : View(context) {
             drawSkeleton(canvas, img, col)
             for (k in 0 until 5) {
                 val tip = HandLandmarkIndex.TIPS[k]
-                val dip = tip - 1
                 val tx = sx(img[tip * 2])
                 val ty = sy(img[tip * 2 + 1])
-                val dx0 = tx - sx(img[dip * 2])
-                val dy0 = ty - sy(img[dip * 2 + 1])
-                val dl = hypot(dx0, dy0).coerceAtLeast(1f)
-                val dx = dx0 / dl
-                val dy = dy0 / dl
-                // tuş genişliği: komşu parmak ucuna uzaklık
-                val nk = if (k < 4) k + 1 else k - 1
-                val ntip = HandLandmarkIndex.TIPS[nk]
-                val spacing = hypot(sx(img[ntip * 2]) - tx, sy(img[ntip * 2 + 1]) - ty)
-                val w = (spacing * 0.85f).coerceIn(22f * density, 80f * density)
-                val len = w * 2.3f
                 val pressed = hv.pressed[k]
-                canvas.save()
-                canvas.translate(tx, ty)
-                // yerel +y ekseni parmak ucundan avuca doğru
-                canvas.rotate(Math.toDegrees(atan2(dx.toDouble(), -dy.toDouble())).toFloat())
-                val sc = if (pressed) 0.92f else 1f
-                canvas.scale(sc, sc)
-                tmpRect.set(-w / 2f, -w * 0.25f, w / 2f, len)
-                val r = 6f * density
-                if (pressed && effects) {
-                    glowPaint.color = Color.argb(90, Color.red(col), Color.green(col), Color.blue(col))
-                    tmpRect.inset(-6f * density, -6f * density)
-                    canvas.drawRoundRect(tmpRect, r * 2, r * 2, glowPaint)
-                    tmpRect.inset(6f * density, 6f * density)
+                val r = 13f * density
+                if (pressed) {
+                    if (effects) {
+                        glowPaint.color = Color.argb(90, Color.red(col), Color.green(col), Color.blue(col))
+                        canvas.drawCircle(tx, ty, r * 1.9f, glowPaint)
+                    }
+                    keyFill.color = Color.argb(220, Color.red(col), Color.green(col), Color.blue(col))
+                    canvas.drawCircle(tx, ty, r, keyFill)
+                } else {
+                    // kapanma oranı: halkanın içi eşiğe yaklaştıkça dolar
+                    val fill = (hv.flex[k] / hv.onAngle[k].coerceAtLeast(1f)).coerceIn(0f, 1f)
+                    keyFill.color = Color.argb((40 + 80 * fill).toInt(), Color.red(col), Color.green(col), Color.blue(col))
+                    canvas.drawCircle(tx, ty, r * (0.35f + 0.65f * fill), keyFill)
                 }
-                keyFill.color = if (pressed) Color.argb(170, Color.red(col), Color.green(col), Color.blue(col))
-                else Color.argb(45, 255, 255, 255)
-                canvas.drawRoundRect(tmpRect, r, r, keyFill)
                 keyStroke.color = Color.argb(if (pressed) 255 else 170, Color.red(col), Color.green(col), Color.blue(col))
-                canvas.drawRoundRect(tmpRect, r, r, keyStroke)
-                // bükülme göstergesi: anlık açının açma eşiğine oranı
-                val fill = (hv.flex[k] / hv.onAngle[k].coerceAtLeast(1f)).coerceIn(0f, 1f)
-                keyFill.color = Color.argb(110, Color.red(col), Color.green(col), Color.blue(col))
-                canvas.drawRect(-w / 2f + 3f * density, len - (len * 0.9f) * fill, -w / 2f + 6f * density, len, keyFill)
-                canvas.restore()
-                // nota adı (dönmeden, okunaklı)
-                val lx = tx - dx * (w * 0.55f)
-                val ly = ty - dy * (w * 0.55f)
-                canvas.drawText(PianoLayout.NOTE_NAMES[hv.fingerMidi[k]], lx, ly, labelPaint)
-            }
-        }
-    }
-
-    private fun drawMiniKeyboard(canvas: Canvas, vs: PianoVisualState) {
-        val h = height * 0.1f
-        val top = height - h
-        val kw = width / PianoLayout.WHITE_COUNT.toFloat()
-        // pencereler
-        for (hv in vs.hands) {
-            hv ?: continue
-            val col = if (hv.side == HandSide.LEFT) magenta else cyan
-            windowPaint.color = Color.argb(70, Color.red(col), Color.green(col), Color.blue(col))
-            canvas.drawRect(hv.baseWhite * kw, top - 4f * density, (hv.baseWhite + 5) * kw, height.toFloat(), windowPaint)
-        }
-        for (wi in 0 until PianoLayout.WHITE_COUNT) {
-            val midi = PianoLayout.whiteToMidi(wi)
-            var lit = -1
-            for (f in 0 until 10) if (vs.soundingMidi[f] == midi) lit = f
-            whiteKey.color = when {
-                lit in 0..4 -> magenta
-                lit >= 5 -> cyan
-                else -> Color.argb(200, 235, 240, 255)
-            }
-            canvas.drawRect(wi * kw + 1f, top, (wi + 1) * kw - 1f, height.toFloat(), whiteKey)
-            // siyah tuşlar (yalnızca görsel; MVP beyaz tuşları çalar)
-            if (wi < PianoLayout.WHITE_COUNT - 1 && PianoLayout.isBlack(midi + 1)) {
-                canvas.drawRect((wi + 0.65f) * kw, top, (wi + 1.35f) * kw, top + h * 0.6f, blackKey)
+                canvas.drawCircle(tx, ty, r, keyStroke)
+                canvas.drawText(PianoLayout.NOTE_NAMES[hv.fingerMidi[k]], tx, ty - r - 5f * density, labelPaint)
             }
         }
     }

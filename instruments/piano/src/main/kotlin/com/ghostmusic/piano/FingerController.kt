@@ -17,9 +17,10 @@ data class FingerThresholds(
          * gerçek eşikler kalibrasyonla belirlenir.
          */
         fun defaults(sensitivity: Float, thumb: Boolean): FingerThresholds {
+            // Ölçek: 0 = düz parmak, 180 = tam kapalı. Hız şartı yok: parmak yeterince kapanınca çalar.
             val s = sensitivity.coerceIn(0f, 1f) - 0.5f
-            val on = (if (thumb) 50f else 65f) - s * 20f
-            return FingerThresholds(onAngle = on, offAngle = on - 20f, onVelocity = 120f - s * 60f, maxVelocity = 900f)
+            val on = (if (thumb) 65f else 70f) - s * 30f
+            return FingerThresholds(onAngle = on, offAngle = on - 25f, onVelocity = 0f, maxVelocity = 900f)
         }
     }
 }

@@ -1,16 +1,17 @@
 # Ghost-Music
 
-Ön kamerayla ellerinizi ve parmaklarınızı tanıyan, parmak hareketleriyle piyano çaldıran Android uygulaması.
+Ön kamerayla ellerinizi ve parmaklarınızı tanıyan; her parmağın kendi notasını çaldığı Android uygulaması (ses: piyano kayıtları).
 
-**Durum: MVP (yalnızca piyano).** Bu sürümün neyi yapıp neyi yapmadığı ve test sonuçları için
+**Durum: MVP.** Bu sürümün neyi yapıp neyi yapmadığı ve test sonuçları için
 [docs/DURUM.md](docs/DURUM.md) dosyasına bakın.
 
 ## Nasıl çalışır
 
-- **10 bağımsız parmak:** Her parmak ayrı bir nota kontrolcüsüdür. Parmağı hızla bükünce nota başlar, açınca biter.
-  Diğer parmaklar etkilenmez; 10 parmak birlikte bükülürse 10 nota birlikte çalar.
-- **Elin konumu aralığı belirler:** Elin yatay konumu 5 parmaklık pencereyi tuş tuş kaydırır, yüksekliği oktavı seçer.
-  Çift el: sol el C2–B3, sağ el C4–C7. Tek el: C2–C7. (MVP: beyaz tuşlar / C majör.)
+- **10 parmak = 10 nota:** Her parmak sabit bir notayı çalar; elin konumu notayı değiştirmez. Parmağı kapatınca nota
+  başlar, açınca biter. Yarım kapatmak da tam kapatmak da aynı (normal) şiddette çalar. 10 parmak birlikte kapanırsa
+  10 nota birlikte çalar. Çift el: sol serçe→baş C4 D4 E4 F4 G4, sağ baş→serçe A4 B4 C5 D5 E5. Tek el: C4–G4.
+- **Kapanma ölçümü:** MediaPipe 3B eklem açıları ile görüntüdeki parmak ucu–bilek mesafesinin büyüğü kullanılır
+  (avuç kameraya dönükken tam kapanmanın da algılanması için).
 - **Ses:** Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) — 6 hız katmanı, C2–C7, doğal uzunlukta kuyruklar.
   C++ sampler + Oboe (düşük gecikme). Ses iş parçacığı hiçbir zaman dosya okumaz veya FLAC çözmez.
 - **Kalibrasyon:** Her parmağın istemsiz hareketi ölçülür; eşik, kasıtlı vuruşların en zayıflarının altında kalacak

@@ -9,6 +9,7 @@ import kotlin.math.sin
 /** Testler için verilen bükülme açılarına sahip sentetik el iskeleti üretir. */
 object SyntheticHand {
     private const val SEG = 0.03f
+    const val ASPECT = 640f / 480f
 
     /** [flex]: 5 parmağın toplam bükülme açısı (derece). [palmX/Y]: ekran konumu. */
     fun hand(side: HandSide, flex: FloatArray, palmX: Float, palmY: Float, score: Float = 0.95f): TrackedHand {
@@ -23,15 +24,12 @@ object SyntheticHand {
             // parmak, bilek->kök doğrultusunda uzanır; bükülme bu doğrultu ile z ekseni arasındaki düzlemde
             chain(w, intArrayOf(m, m + 1, m + 2, m + 3), mcpX[k], 0.08f, flex[k] / 3f, startBend = true, joints = 3)
         }
+        // Görüntü koordinatları: dünya x-y düzleminin izdüşümü (y aşağı). Kare 640×480 (en/boy 4:3) olduğundan
+        // x, en/boy oranına bölünür ki ekranda eş ölçekli olsun.
         val img = FloatArray(42)
         for (i in 0 until 21) {
-            img[i * 2] = palmX + w[i * 3] * 2f
+            img[i * 2] = palmX + w[i * 3] * 2f / ASPECT
             img[i * 2 + 1] = palmY - w[i * 3 + 1] * 2f
-        }
-        // avuç noktaları tam merkezde dursun (konum testleri kesin olsun)
-        for (i in intArrayOf(0, 5, 9, 13, 17)) {
-            img[i * 2] = palmX
-            img[i * 2 + 1] = palmY
         }
         return TrackedHand(side, score, img, w)
     }
@@ -68,7 +66,7 @@ object SyntheticHand {
     }
 
     fun frame(id: Long, tNs: Long, vararg hands: TrackedHand) =
-        HandFrame(id, tNs, tNs, tNs, hands.toList(), 480, 640, true)
+        HandFrame(id, tNs, tNs, tNs, hands.toList(), 640, 480, true)
 }
 
 class RecordingSink : NoteSink {

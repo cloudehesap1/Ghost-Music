@@ -129,7 +129,7 @@ private fun TopBar(
     Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = onBack) { Text("‹ Geri") }
-            Chip(if (s.handMode == HandMode.TWO_HANDS) "Çift el · Sol C2–B3 · Sağ C4–C7" else "Tek el · C2–C7")
+            Chip(if (s.handMode == HandMode.TWO_HANDS) "Çift el · 10 parmak · 10 nota" else "Tek el · 5 parmak · 5 nota")
             if (s.calibration.isEmpty()) {
                 OutlinedButton(onClick = onCalibrate) { Text("Kalibrasyon önerilir") }
             }

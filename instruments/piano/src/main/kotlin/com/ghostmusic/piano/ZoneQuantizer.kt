@@ -54,28 +54,3 @@ class ZoneQuantizer(private val count: Int, private val margin: Float = 0.3f, pr
         return zone
     }
 }
-
-/** Elin avuç konumundan o elin 5 parmaklık pencere başlangıcını (beyaz tuş indeksi) hesaplar. */
-class HandRangeMapper(val range: PianoLayout.HandRange) {
-    private val xq = ZoneQuantizer(8)
-    private val yq = ZoneQuantizer(range.blockStarts.size)
-    var baseWhite: Int = range.blockStarts[range.blockStarts.size / 2]
-        private set
-
-    fun reset() {
-        xq.reset()
-        yq.reset()
-    }
-
-    /** [palmX], [palmY]: ekran koordinatı 0..1 (y aşağı doğru artar). */
-    fun update(palmX: Float, palmY: Float): Int {
-        val xn = ((palmX - range.xFrom) / (range.xTo - range.xFrom)).coerceIn(0f, 1f)
-        // Dikey kullanılabilir alan 0.12..0.88; üst = en tiz blok.
-        val yn = 1f - ((palmY - 0.12f) / 0.76f).coerceIn(0f, 1f)
-        val xo = xq.update(xn)
-        val bi = yq.update(yn)
-        val base = range.blockStarts[bi] + xo
-        baseWhite = base.coerceIn(range.loWhite, range.hiWhite - 4)
-        return baseWhite
-    }
-}

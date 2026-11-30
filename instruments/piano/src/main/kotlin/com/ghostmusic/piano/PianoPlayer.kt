@@ -19,14 +19,19 @@ data class PlayerConfig(
     /** 10 parmak: sol 0..4, sağ 5..9. */
     val thresholds: List<FingerThresholds>,
     /** El bu süreden uzun görünmezse o elin notaları biter (kısa takip kopmalarında notalar kesilmesin). */
-    val lostGraceNs: Long = 120_000_000L,
-)
+    val lostGraceNs: Long = 250_000_000L,
+    /** Tüm notalar bu sabit şiddette çalar (parmağın ne kadar hızlı/çok kapandığından bağımsız). */
+    val velocity: Int = FIXED_VELOCITY,
+) {
+    companion object {
+        const val FIXED_VELOCITY = 100
+    }
+}
 
 /** Ekran için bir elin anlık durumu (her karede yeni nesne; değişmez). */
 class HandVisual(
     val side: HandSide,
     val image: FloatArray,
-    val baseWhite: Int,
     val fingerMidi: IntArray,
     val pressed: BooleanArray,
     val flex: FloatArray,
@@ -45,19 +50,17 @@ class PianoVisualState(
 )
 
 /**
- * 10 bağımsız parmak kontrolcüsünü çalıştırır. Yalnızca el takip sonuç iş parçacığından çağrılır.
- * Her parmak kendi durumunu taşır; bir parmağın bükülmesi diğerlerinin durumunu değiştirmez.
+ * 10 bağımsız parmak: her parmak sabit bir notayı kontrol eder. Parmak kapanınca nota başlar, açılınca biter.
+ * Yalnızca el takip sonuç iş parçacığından çağrılır.
  */
 class PianoPlayer(private val sink: NoteSink, initial: PlayerConfig) {
     private val configRef = AtomicReference(initial)
     private var appliedMode: HandMode? = null
     private val controllers = Array(10) { i -> FingerController(initial.thresholds[i]) }
-    private val latchedMidi = IntArray(10) { -1 }
+    private val playingMidi = IntArray(10) { -1 }
     private val assigner = HandSideAssigner()
-    private var mappers = arrayOfNulls<HandRangeMapper>(2)
     private val lastSeenNs = longArrayOf(0L, 0L)
     private val flexBuf = FloatArray(5)
-    private val palm = FloatArray(2)
 
     val visual = AtomicReference<PianoVisualState?>(null)
 
@@ -66,16 +69,11 @@ class PianoPlayer(private val sink: NoteSink, initial: PlayerConfig) {
 
     private fun applyConfig(c: PlayerConfig, tNs: Long, frameId: Long) {
         if (appliedMode != c.handMode) {
-            // Mod değişti: tüm notaları bitir, durumları sıfırla.
             for (f in 0 until 10) {
                 if (controllers[f].lost(tNs) == FingerController.NOTE_OFF) sink.noteOff(f, tNs, frameId)
-                latchedMidi[f] = -1
+                playingMidi[f] = -1
             }
             assigner.reset()
-            mappers = arrayOf(
-                HandRangeMapper(PianoLayout.rangeFor(c.handMode, HandSide.LEFT)),
-                HandRangeMapper(PianoLayout.rangeFor(c.handMode, HandSide.RIGHT)),
-            )
             appliedMode = c.handMode
         }
         for (f in 0 until 10) controllers[f].thresholds = c.thresholds[f]
@@ -85,29 +83,26 @@ class PianoPlayer(private val sink: NoteSink, initial: PlayerConfig) {
         val c = configRef.get()
         val t = frame.captureNs
         applyConfig(c, t, frame.frameId)
+        val aspect = frame.imageWidth.toFloat() / frame.imageHeight.coerceAtLeast(1)
         val assigned: Array<TrackedHand?> = assigner.assign(frame.hands, c.handMode)
         val visuals = arrayOfNulls<HandVisual>(2)
         for (s in 0..1) {
             val side = if (s == 0) HandSide.LEFT else HandSide.RIGHT
             val hand = assigned[s]
-            val mapper = mappers[s]!!
             if (hand == null) {
                 if (t - lastSeenNs[s] > c.lostGraceNs) {
                     for (k in 0 until 5) {
                         val f = PianoLayout.fingerId(side, k)
                         if (controllers[f].lost(t) == FingerController.NOTE_OFF) {
                             sink.noteOff(f, t, frame.frameId)
-                            latchedMidi[f] = -1
+                            playingMidi[f] = -1
                         }
                     }
-                    mapper.reset()
                 }
                 continue
             }
             lastSeenNs[s] = t
-            HandGeometry.flexAngles(hand.world, flexBuf)
-            HandGeometry.palmCenter(hand.image, palm)
-            val base = mapper.update(palm[0], palm[1])
+            HandGeometry.fingerFlex(hand.world, hand.image, aspect, flexBuf)
             val fingerMidi = IntArray(5)
             val pressed = BooleanArray(5)
             val flex = FloatArray(5)
@@ -115,31 +110,31 @@ class PianoPlayer(private val sink: NoteSink, initial: PlayerConfig) {
             val off = FloatArray(5)
             for (k in 0 until 5) {
                 val f = PianoLayout.fingerId(side, k)
-                val midi = PianoLayout.whiteToMidi(base + PianoLayout.fingerOffset(side, k))
+                val midi = PianoLayout.noteFor(c.handMode, side, k)
                 val ctl = controllers[f]
                 when (ctl.update(flexBuf[k], t)) {
                     FingerController.NOTE_ON -> {
-                        latchedMidi[f] = midi  // perde vuruş anında sabitlenir
-                        sink.noteOn(f, midi, ctl.lastMidiVelocity, t, frame.frameId)
+                        playingMidi[f] = midi
+                        sink.noteOn(f, midi, c.velocity, t, frame.frameId)
                     }
                     FingerController.NOTE_OFF -> {
                         sink.noteOff(f, t, frame.frameId)
-                        latchedMidi[f] = -1
+                        playingMidi[f] = -1
                     }
                 }
-                fingerMidi[k] = if (ctl.isPressed && latchedMidi[f] >= 0) latchedMidi[f] else midi
+                fingerMidi[k] = midi
                 pressed[k] = ctl.isPressed
                 flex[k] = ctl.flex
                 on[k] = ctl.thresholds.onAngle
                 off[k] = ctl.thresholds.offAngle
             }
-            visuals[s] = HandVisual(side, hand.image, base, fingerMidi, pressed, flex, on, off)
+            visuals[s] = HandVisual(side, hand.image, fingerMidi, pressed, flex, on, off)
         }
         visual.set(
             PianoVisualState(
                 frame.frameId, c.handMode, visuals,
                 IntArray(10) { controllers[it].pressCount },
-                IntArray(10) { if (controllers[it].isPressed) latchedMidi[it] else -1 },
+                IntArray(10) { if (controllers[it].isPressed) playingMidi[it] else -1 },
             )
         )
     }
@@ -148,7 +143,7 @@ class PianoPlayer(private val sink: NoteSink, initial: PlayerConfig) {
     fun stopAll(tNs: Long) {
         for (f in 0 until 10) {
             controllers[f].lost(tNs)
-            latchedMidi[f] = -1
+            playingMidi[f] = -1
         }
         sink.allOff()
     }

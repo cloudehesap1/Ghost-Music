@@ -1,5 +1,12 @@
 # Ghost-Music MVP — Durum raporu
 
+> **30 Kasım güncellemesi (ilk cihaz geri bildirimi):** Piyano klavyesi düzeni ve parmak etrafındaki dikdörtgen tuşlar
+> kaldırıldı. Artık her parmak sabit bir nota çalar (çift elde 10 nota, tek elde 5); elin konumu notayı değiştirmez.
+> Ses şiddeti sabit (yarım kapama kısık çalmaz). Tam kapanmanın algılanmaması için kapanma ölçümüne 2B görüntü oranı
+> eklendi, hız şartı kaldırıldı, el takibinin kopma eşikleri düşürüldü (0.5 → 0.3) ve kayıp toleransı 250 ms yapıldı.
+> Ölçüm yöntemi değiştiği için eski kalibrasyonlar geçersizdir; yeniden kalibrasyon gerekir.
+> Aşağıdaki bölümlerde geçen "nota aralığı / C2–C7" ifadeleri bu güncellemeden öncesine aittir.
+
 Bu belge, bu sürümde **gerçekten yapılanları**, **nasıl doğrulandığını** ve **henüz doğrulanmayanları** ayırır.
 Önemli: Uygulama henüz hiçbir gerçek Android cihazda çalıştırılmadı. Geliştirme ortamında Android SDK ve
 emülatör yoktu; derleme GitHub Actions'ta yapıldı. Aşağıdaki "cihaz testi" maddelerinin hepsi bekliyor.

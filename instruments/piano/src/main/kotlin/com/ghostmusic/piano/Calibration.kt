@@ -46,7 +46,7 @@ class CalibrationProfile(val fingers: Array<FingerStats?>) {
         CalibrationProfile(Array(10) { newer.fingers[it] ?: fingers[it] })
 
     fun serialize(): String = buildString {
-        append("v1")
+        append(VERSION)
         for (f in 0 until 10) {
             val s = fingers[f] ?: continue
             append('|').append(f)
@@ -58,12 +58,16 @@ class CalibrationProfile(val fingers: Array<FingerStats?>) {
     }
 
     companion object {
+        /** v2: 2B+3B parmak kapanma ölçümü (0..180). */
+        const val VERSION = "v2"
+
         fun empty() = CalibrationProfile(arrayOfNulls(10))
 
         fun parse(text: String): CalibrationProfile {
             val arr = arrayOfNulls<FingerStats>(10)
             val parts = text.split('|')
-            if (parts.isEmpty() || parts[0] != "v1") return empty()
+            // Ölçüm yöntemi değişince eski profiller geçersiz sayılır (yeniden kalibrasyon gerekir).
+            if (parts.isEmpty() || parts[0] != VERSION) return empty()
             for (p in parts.drop(1)) {
                 val v = p.split(',')
                 if (v.size != 12) continue
@@ -103,8 +107,10 @@ object ThresholdSolver {
         var off = on - hyst
         off = max(off, s.restMean + 2f * s.restStd)
         if (off > on - 3f) off = on - 3f
+        // Ayrışma iyiyse hız şartı yok (parmak eşiği geçince çalar). Yalnızca zayıf ayrışmada,
+        // istemsiz hareketi elemek için hız şartı eklenir.
         val onVel = if (!weak) {
-            min(120f, 0.5f * s.strikeVelocityP10).coerceAtLeast(30f)
+            0f
         } else {
             (s.passiveVelocity * 1.1f).coerceIn(40f, max(40f, 0.8f * s.strikeVelocityP10))
         }
@@ -209,7 +215,7 @@ class CalibrationSession(
         // tüm görünen ellerin filtrelenmiş açıları
         for (s in 0..1) {
             val h = assigned[s] ?: continue
-            HandGeometry.flexAngles(h.world, flexBuf)
+            HandGeometry.fingerFlex(h.world, h.image, frame.imageWidth.toFloat() / frame.imageHeight.coerceAtLeast(1), flexBuf)
             System.arraycopy(flexBuf, 0, raw[s], 0, 5)
             System.arraycopy(filtered[s], 0, prevFiltered[s], 0, 5)
             for (k in 0 until 5) filtered[s][k] = filters[s * 5 + k].filter(flexBuf[k], t)
