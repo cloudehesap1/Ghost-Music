@@ -75,9 +75,13 @@ class HandSideAssigner {
         return out
     }
 
+    /**
+     * Maliyet = konum farkı (üst sınırlı) + etiket uyuşmazlığı (MediaPipe ne kadar eminse o kadar ağır).
+     * Üst sınır sayesinde hızlı/uzun bir el hareketi, emin bir sağ/sol etiketini tek başına ters çeviremez.
+     */
     private fun cost(h: TrackedHand, x: Float, y: Float, side: Int): Float {
-        val label = if (h.labelSide.ordinal == side) 0f else 1f
-        val dist = if (prevX[side].isNaN()) 0.3f else hypot(x - prevX[side], y - prevY[side])
+        val label = if (h.labelSide.ordinal == side) 0f else 1.2f * h.labelScore.coerceIn(0.3f, 1f)
+        val dist = if (prevX[side].isNaN()) 0.3f else minOf(0.35f, hypot(x - prevX[side], y - prevY[side]))
         return dist * 4f + label
     }
 

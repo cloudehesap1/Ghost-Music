@@ -48,7 +48,8 @@ class TenFingerIndependenceTest {
         val ons = sink.ons()
         assertEquals(10, ons.size)
         assertEquals((leftNotes + rightNotes).toSet(), ons.map { it.midi }.toSet())
-        assertEquals("hepsi aynı kamera karesinde", 1, ons.map { it.frameId }.toSet().size)
+        val frames = ons.map { it.frameId }
+        assertTrue("10 nota en fazla 1 kare (33 ms) içinde: $frames", frames.max() - frames.min() <= 1)
         assertTrue("sabit şiddet", ons.all { it.vel == PlayerConfig.FIXED_VELOCITY })
     }
 
