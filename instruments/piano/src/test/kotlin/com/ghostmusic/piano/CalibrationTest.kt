@@ -89,8 +89,12 @@ class CalibrationTest {
             assertTrue("parmak ${r.finger} isabet ${r.hitRate}", r.hitRate >= 0.95f)
             assertEquals("parmak ${r.finger} yanlış nota", 0, r.falseNotes)
         }
-        // eşikler istemsiz eşlik hareketinin (≈ 12 + 0.35·110 ≈ 50°) üzerinde
+        // eşikler istemsiz eşlik hareketinin üzerinde, en zayıf kasıtlı vuruşun altında
         val th = res.profile.thresholds(0.5f)
-        for (f in 0 until 10) assertTrue("parmak $f eşik ${th[f].onAngle}", th[f].onAngle > 50f)
+        for (f in 0 until 10) {
+            val st = res.profile.fingers[f]!!
+            assertTrue("parmak $f eşik ${th[f].onAngle} > istemsiz ${st.passiveAngle}", th[f].onAngle > st.passiveAngle)
+            assertTrue("parmak $f eşik ${th[f].onAngle} < vuruş P10 ${st.strikeAngleP10}", th[f].onAngle < st.strikeAngleP10)
+        }
     }
 }

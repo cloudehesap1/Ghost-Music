@@ -17,8 +17,7 @@ object SyntheticHand {
         // bilek orijinde, parmak kökleri +y yönünde
         val mcpX = floatArrayOf(-0.03f, -0.015f, 0f, 0.015f, 0.03f)
         // baş parmak: 1,2,3,4 — iki eklemde (2 ve 3) eşit bükülme
-        setP(w, 1, -0.02f, 0.02f, 0f)
-        chain(w, intArrayOf(1, 2, 3, 4), -0.02f, 0.02f, flex[0] / 2f, startBend = false, joints = 2)
+        thumb(w, minOf(flex[0], 140f))
         for (k in 1..4) {
             val m = 1 + 4 * k
             // parmak, bilek->kök doğrultusunda uzanır; bükülme bu doğrultu ile z ekseni arasındaki düzlemde
@@ -32,6 +31,24 @@ object SyntheticHand {
             img[i * 2 + 1] = palmY - w[i * 3 + 1] * 2f
         }
         return TrackedHand(side, score, img, w)
+    }
+
+    /**
+     * Baş parmak görüntü düzleminde (x-y) avucun içine doğru katlanır: başlangıç yönü sol-yukarı (135°),
+     * iki eklemde (2 ve 3) saat yönünde eşit bükülme.
+     */
+    private fun thumb(w: FloatArray, total: Float) {
+        val per = Math.toRadians((total / 2f).toDouble())
+        var ang = Math.toRadians(135.0)
+        var x = -0.02
+        var y = 0.02
+        setP(w, 1, x.toFloat(), y.toFloat(), 0f)
+        for (j in 2..4) {
+            if (j >= 3) ang -= per
+            x += SEG * cos(ang)
+            y += SEG * sin(ang)
+            setP(w, j, x.toFloat(), y.toFloat(), 0f)
+        }
     }
 
     private fun setP(w: FloatArray, i: Int, x: Float, y: Float, z: Float) {

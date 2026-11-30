@@ -21,9 +21,10 @@ class HandGeometryTest {
         val open = SyntheticHand.hand(HandSide.RIGHT, FloatArray(5) { 5f }, 0.5f, 0.5f)
         HandGeometry.fingerFlex(open.world, open.image, SyntheticHand.ASPECT, out)
         for (k in 0 until 5) assertTrue("açık parmak $k: ${out[k]}", out[k] < 20f)
-        val closed = SyntheticHand.hand(HandSide.RIGHT, floatArrayOf(110f, 200f, 200f, 200f, 200f), 0.5f, 0.5f)
+        val closed = SyntheticHand.hand(HandSide.RIGHT, floatArrayOf(140f, 200f, 200f, 200f, 200f), 0.5f, 0.5f)
         HandGeometry.fingerFlex(closed.world, closed.image, SyntheticHand.ASPECT, out)
-        for (k in 0 until 5) assertTrue("kapalı parmak $k: ${out[k]}", out[k] > 150f)
+        assertTrue("kapalı baş parmak: ${out[0]}", out[0] > 120f)
+        for (k in 1 until 5) assertTrue("kapalı parmak $k: ${out[k]}", out[k] > 150f)
     }
 
     @Test
@@ -36,6 +37,32 @@ class HandGeometryTest {
             assertTrue("orta parmak $a°: ${out[2]} < $prev", out[2] >= prev - 0.01f)
             prev = out[2]
         }
+    }
+
+    /**
+     * Gerçek cihaz ekran görüntüsünden (30 Kasım) alınan nokta koordinatları: sol el, avuç kameraya dönük,
+     * orta ve yüzük parmakları kapalı; baş, işaret ve serçe düz. Önceki 3B ölçüm düz parmakları "kapalı" sanıyordu.
+     */
+    @Test
+    fun realScreenshotPoseIsReadCorrectly() {
+        val px = mapOf(
+            0 to (898f to 1133f), 4 to (1391f to 537f),
+            5 to (1063f to 621f), 8 to (1091f to 200f),
+            9 to (945f to 625f), 12 to (1000f to 657f),
+            13 to (830f to 652f), 16 to (906f to 709f),
+            17 to (716f to 700f), 20 to (708f to 377f),
+        )
+        // ekran 2576×1159 piksel; koordinatlar piksel olduğundan en/boy = 1 ile normalize edilir
+        val img = FloatArray(42)
+        for ((i, p) in px) { img[i * 2] = p.first / 1000f; img[i * 2 + 1] = p.second / 1000f }
+        val out = FloatArray(5)
+        HandGeometry.fingerFlex(FloatArray(63), img, 1f, out)
+        val def = FingerThresholds.defaults(0.5f, thumb = false)
+        assertTrue("baş açık: ${out[0]}", out[0] < 30f)
+        assertTrue("işaret açık: ${out[1]}", out[1] < def.offAngle)
+        assertTrue("serçe açık: ${out[4]}", out[4] < def.offAngle)
+        assertTrue("orta kapalı: ${out[2]}", out[2] > def.onAngle)
+        assertTrue("yüzük kapalı: ${out[3]}", out[3] > def.onAngle)
     }
 
     @Test

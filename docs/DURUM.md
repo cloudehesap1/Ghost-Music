@@ -5,6 +5,9 @@
 > Ses şiddeti sabit (yarım kapama kısık çalmaz). Tam kapanmanın algılanmaması için kapanma ölçümüne 2B görüntü oranı
 > eklendi, hız şartı kaldırıldı, el takibinin kopma eşikleri düşürüldü (0.5 → 0.3) ve kayıp toleransı 250 ms yapıldı.
 > Ölçüm yöntemi değiştiği için eski kalibrasyonlar geçersizdir; yeniden kalibrasyon gerekir.
+> **30 Kasım, 2. düzeltme:** Cihaz ekran görüntüsünde düz parmakların da "kapalı" okunduğu görüldü (3B açı ölçümü
+> gerçek elde düz parmakta yüksek çıkıyor). Kapanma artık yalnızca 2B görüntü oranlarıyla ölçülüyor; baş parmak için
+> uç–serçe kökü mesafesi kullanılıyor. Ekran görüntüsündeki poz kalıcı birim testi olarak eklendi.
 > Aşağıdaki bölümlerde geçen "nota aralığı / C2–C7" ifadeleri bu güncellemeden öncesine aittir.
 
 Bu belge, bu sürümde **gerçekten yapılanları**, **nasıl doğrulandığını** ve **henüz doğrulanmayanları** ayırır.
