@@ -19,6 +19,8 @@ enum class Instrument(val displayName: String) {
     PIANO("Parmak notaları"),
     /** İki elle tel ger, parmak ucuyla çal (tel sentezi). */
     AIR_GUITAR("Hava gitarı"),
+    /** Baş + işaret parmağıyla havada çizim (ses yok). */
+    AIR_DRAW("Havada çizim"),
 }
 
 data class AppSettings(

@@ -18,6 +18,12 @@
 > (30–127), tınının parlaklığını ve ekrandaki titreşim genliğini belirler. Gerçekçilik için akustik gitar gövde
 > rezonansları (~102, 205, 395 Hz, 2,5 kHz), pena tıkırtısı ve çelik tele yakın döngü filtresi eklendi.
 > Uygulama dikey ekrana geçti.
+> **1 Aralık, Havada çizim modu:** Ayarlar → Mod → "Havada çizim". Baş + işaret parmağını birleştirince çizer
+> (iki el aynı anda çizebilir). Altta 10 renk, üstte Kalem / Fırça / Neon / Sprey / Silgi / 3D / Geri al / Temizle;
+> serçe parmağı ucu bir öğenin üzerinde 0,35 sn durunca seçilir (dolan halka gösterir). 3D açıkken yeni çizgiler
+> derinlik taşır (el kameraya yaklaştıkça öne gelir, kalınlaşır, gölgesi uzar), boru gibi gölgelenir ve çizim
+> yapılmıyorken sahne yavaşça sağa sola döner (çizerken düz konuma gelir, çizgi parmağın altından kaymasın diye).
+> Çizimler uygulama kapanınca kaydedilmez.
 > Aşağıdaki bölümlerde geçen "nota aralığı / C2–C7" ifadeleri bu güncellemeden öncesine aittir.
 
 Bu belge, bu sürümde **gerçekten yapılanları**, **nasıl doğrulandığını** ve **henüz doğrulanmayanları** ayırır.

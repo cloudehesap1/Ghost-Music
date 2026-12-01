@@ -52,8 +52,8 @@ fun SettingsScreen(
             Spacer(Modifier.width(16.dp))
             Text("Ayarlar", fontSize = 26.sp, fontWeight = FontWeight.Bold)
         }
-        Section("Enstrüman")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Section("Mod")
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // Yalnızca çalışan enstrümanlar listelenir.
             for (ins in Instrument.entries) {
                 FilterChip(
@@ -71,6 +71,11 @@ fun SettingsScreen(
             fontSize = 13.sp, color = Color.Gray,
         )
         Slider(value = s.sensitivity, onValueChange = { v -> scope.launch { repo.setSensitivity(v) } })
+        if (s.instrument == Instrument.AIR_DRAW) {
+            Text("Havada çizim: baş ve işaret parmağını birleştirerek çiz. Alttaki renklerin ve üstteki kalem türlerinin " +
+                "üzerinde serçe parmağını kısa süre tut: seçilir. 3D açıkken el kameraya yaklaştıkça çizgi öne gelir.",
+                fontSize = 13.sp, color = Color.Gray)
+        }
         if (s.instrument == Instrument.AIR_GUITAR) {
             Text("Hava gitarı: iki elle tel ger, parmak ucuyla çal. Ses, telli çalgı sentezidir (kayıt değil). " +
                 "El modu ve kalibrasyon yalnızca Parmak notaları için geçerlidir.", fontSize = 13.sp, color = Color.Gray)

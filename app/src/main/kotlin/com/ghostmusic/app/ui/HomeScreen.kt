@@ -41,7 +41,7 @@ fun HomeScreen(app: GhostApplication, onStart: () -> Unit, onSettings: () -> Uni
         Spacer(Modifier.height(28.dp))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Ghost-Music", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = GhostCyan)
-            Text("Seçili enstrüman: ${settings.instrument.displayName}", fontSize = 18.sp)
+            Text("Seçili mod: ${settings.instrument.displayName}", fontSize = 18.sp)
             when (val a = audio) {
                 is AudioState.Loading -> Text("Piyano sesleri yükleniyor…", color = Color.Gray)
                 is AudioState.Failed -> Text("Ses yüklenemedi: ${a.message}", color = GhostMagenta)

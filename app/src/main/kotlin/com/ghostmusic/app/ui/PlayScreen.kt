@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmusic.app.BuildConfig
 import com.ghostmusic.app.GhostApplication
+import com.ghostmusic.airdraw.AirDrawController
 import com.ghostmusic.airstring.AirStringPlayer
 import com.ghostmusic.app.session.AudioNoteSink
 import com.ghostmusic.app.session.AudioStringSink
@@ -57,12 +58,19 @@ private fun PlayContent(app: GhostApplication, onBack: () -> Unit, onCalibrate: 
     val sink = remember { AudioNoteSink(app.audio) }
     val player = remember { PianoPlayer(sink, s.playerConfig()) }
     val air = remember { AirStringPlayer(AudioStringSink(app.audio)) }
-    val guitar = remember { java.util.concurrent.atomic.AtomicBoolean(s.instrument == Instrument.AIR_GUITAR) }
+    val draw = remember { AirDrawController() }
+    val mode = remember { java.util.concurrent.atomic.AtomicReference(s.instrument) }
     val err by session.error.collectAsStateWithLifecycle()
 
     DisposableEffect(owner) {
         // Enstrüman değişince kamera/takip yeniden başlatılmaz; yalnızca kareyi işleyen taraf değişir.
-        session.consumer = { f -> if (guitar.get()) air.process(f) else player.process(f) }
+        session.consumer = { f ->
+            when (mode.get()) {
+                Instrument.AIR_GUITAR -> air.process(f)
+                Instrument.AIR_DRAW -> draw.process(f)
+                else -> player.process(f)
+            }
+        }
         session.start(owner)
         app.audio.start()
         val obs = LifecycleEventObserver { _, e ->
@@ -86,8 +94,8 @@ private fun PlayContent(app: GhostApplication, onBack: () -> Unit, onCalibrate: 
     LaunchedEffect(s) {
         player.setConfig(s.playerConfig())
         app.audio.setVolume(s.volume)
-        val g = s.instrument == Instrument.AIR_GUITAR
-        if (guitar.getAndSet(g) != g && g) player.stopAll(System.nanoTime())
+        val old = mode.getAndSet(s.instrument)
+        if (old == Instrument.PIANO && s.instrument != Instrument.PIANO) player.stopAll(System.nanoTime())
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -98,13 +106,18 @@ private fun PlayContent(app: GhostApplication, onBack: () -> Unit, onCalibrate: 
                     v.session = session
                     v.player = player
                     v.airPlayer = air
+                    v.drawController = draw
                     session.onUpdate = { v.postInvalidateOnAnimation() }
                 }
             },
             update = { v ->
                 v.showCamera = s.showCamera
                 v.effects = s.effects
-                v.mode = if (s.instrument == Instrument.AIR_GUITAR) StageView.Mode.AIR_GUITAR else StageView.Mode.PLAY
+                v.mode = when (s.instrument) {
+                    Instrument.AIR_GUITAR -> StageView.Mode.AIR_GUITAR
+                    Instrument.AIR_DRAW -> StageView.Mode.AIR_DRAW
+                    else -> StageView.Mode.PLAY
+                }
             },
         )
         TopBar(app, session, s, err, onBack, onCalibrate, air)
@@ -147,7 +160,9 @@ private fun TopBar(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             OutlinedButton(onClick = onBack) { Text("‹ Geri") }
-            if (s.instrument == Instrument.AIR_GUITAR) {
+            if (s.instrument == Instrument.AIR_DRAW) {
+                Chip("Havada çizim")
+            } else if (s.instrument == Instrument.AIR_GUITAR) {
                 Chip("Hava gitarı · Tel $strings/${AirStringPlayer.MAX_STRINGS}")
                 OutlinedButton(onClick = { air.clear() }) { Text("Telleri sil") }
             } else {
@@ -164,7 +179,8 @@ private fun TopBar(
                 "ellerini ayırarak teli ger, sonra parmaklarını aç. Çalmak için parmak ucunu telin üzerinden geçir; " +
                 "ne kadar hızlı geçersen o kadar güçlü çalar. Uzun tel = kalın ses.")
         }
-        Chip(info)
+        // Çizim modunda üst bölge araç çubuğuna ayrılır; bilgi satırı yalnızca ölçüm sürümünde ekranın altında değil, gizli.
+        if (s.instrument != Instrument.AIR_DRAW) Chip(info)
         if (err != null) Chip("Hata: $err", Color(0xAAFF4FD8))
     }
 }
