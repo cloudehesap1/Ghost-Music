@@ -78,7 +78,8 @@ class AirDrawControllerTest {
 
     @Test
     fun pinkyDwellSelectsColorOnlyAfterDelay() {
-        val before = v().let { step(hand(0.5f, 0.5f, false)); v().color }
+        step(hand(0.5f, 0.5f, false))
+        val before = v().color
         dwell(colorRect(2), 6)  // 200 ms: seçmez
         assertEquals(before, v().color)
         dwell(colorRect(2), 13)  // 433 ms: seçer
