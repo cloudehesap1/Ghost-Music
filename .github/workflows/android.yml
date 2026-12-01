@@ -94,6 +94,18 @@ jobs:
           [ $bad = 0 ] && echo "::notice title=16 KB::tüm .so dosyaları ≥16 KB hizalı"
           # 16 KB sorunları raporlanır ama APK teslimini engellemez (yan yükleme için zorunlu değil, Play için zorunlu).
           exit 0
+      - name: APK doğrulama (apksigner + aapt2)
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          for apk in app/build/outputs/apk/release/*.apk app/build/outputs/apk/measure/*.apk; do
+            if $BT/apksigner verify --verbose --print-certs "$apk" > sig.txt 2>&1; then
+              echo "::notice title=İmza $(basename $apk)::$(grep -E 'Verified using|Signer #1 certificate DN' sig.txt | tr '\n' ' ')"
+            else
+              echo "::error title=İmza $(basename $apk)::$(tail -5 sig.txt | tr '\n' ' ')"
+            fi
+            badge=$($BT/aapt2 dump badging "$apk" 2>&1 | grep -E "^package:|^sdkVersion|^targetSdkVersion|native-code|ERROR" | tr '\n' ' ')
+            echo "::notice title=Paket $(basename $apk)::$badge"
+          done
       - name: APK'ları yükle
         uses: actions/upload-artifact@v4
         with:
